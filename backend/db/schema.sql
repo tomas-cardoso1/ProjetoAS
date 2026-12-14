@@ -54,3 +54,8 @@ CREATE TABLE IF NOT EXISTS machine_alerts (
 
 CREATE INDEX IF NOT EXISTS machine_alerts_active_idx
   ON machine_alerts (machine_id) WHERE state <> 'Tratado';
+
+-- UC-05.S1: dados do alerta criado a partir de uma leitura (tipo, valor lido e limite ultrapassado).
+ALTER TABLE machine_alerts ADD COLUMN IF NOT EXISTS alert_type TEXT NOT NULL DEFAULT 'temperatura';
+ALTER TABLE machine_alerts ADD COLUMN IF NOT EXISTS reading_value DOUBLE PRECISION;
+ALTER TABLE machine_alerts ADD COLUMN IF NOT EXISTS reading_timestamp TIMESTAMPTZ;

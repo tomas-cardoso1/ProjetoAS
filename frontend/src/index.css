@@ -449,3 +449,40 @@ code {
 .machine-list-state--offline {
   color: #5b6068;
 }
+
+/* UC-05.S1 Notificação de alertas */
+.alert-notifications {
+  margin-bottom: 1rem;
+  text-align: left;
+}
+
+.alert-count {
+  margin: 0 0 0.5rem;
+}
+
+.alert-notification {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.6rem 0.9rem;
+  margin-bottom: 0.5rem;
+  border-radius: 8px;
+  border: 1px solid #d9a400;
+  background: #fff6d6;
+  color: #3d2f00;
+}
+
+.alert-notification--alta {
+  border-color: #b42318;
+  background: #fde8e7;
+  color: #5c0f0a;
+}
+
+.alert-notification button {
+  margin-left: auto;
+}
+
+.alert-notification button + button {
+  margin-left: 0;
+}

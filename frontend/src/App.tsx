@@ -1,5 +1,6 @@
 ﻿import { useCallback, useEffect, useState } from 'react';
 import { NetworkMap } from './NetworkMap';
+import { AlertNotifications } from './AlertNotifications';
 
 import type { FormEvent } from 'react';
 
@@ -274,6 +275,12 @@ function App() {
     <main className="app-shell">
       <h1>God’s Eye</h1>
       <p data-testid="estado-api">{estado}</p>
+      <AlertNotifications
+        onOpenMachine={(machineId) => {
+          setSelectedMachineId(machineId);
+          openMachineStatus();
+        }}
+      />
       <NetworkMap
         machines={machines}
         selectedMachineId={selectedMachineId}

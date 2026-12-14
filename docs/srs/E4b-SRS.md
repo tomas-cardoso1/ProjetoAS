@@ -2,7 +2,7 @@
 
 Projeto: DPVending — God's Eye · Grupo: Luís Oliveira [125016], Tomás Cardoso [125050], Margarida Teixeira [126011], Jéssica Zheng [126541]
 
-Esta é a cópia em Markdown da SRS usada pelo agente de IA (OpenSpec). Contém as secções necessárias aos 1.º e 2.º incrementos (épicos #1 e #2). A versão completa e oficial do documento está em `assets/E4b-SRS/`. Quando a SRS muda, as duas versões são atualizadas no mesmo commit.
+Esta é a cópia em Markdown da SRS usada pelo agente de IA (OpenSpec). Contém as secções necessárias aos 1.º e 2.º incrementos (épicos #1, #2 e #3). A versão completa e oficial do documento está em `assets/E4b-SRS/`. Quando a SRS muda, as duas versões são atualizadas no mesmo commit.
 
 ## 3.3 Roadmap indicativo (épicos dos incrementos)
 
@@ -10,8 +10,11 @@ Esta é a cópia em Markdown da SRS usada pelo agente de IA (OpenSpec). Contém 
 | --- | --- | --- |
 | #1 Representação digital de uma máquina individual | UC-01 Registar máquina e ativar gémeo digital; UC-02 Consultar estado de uma máquina; UC-03 Consultar stock e validades por lote | UC-01.S1, UC-02.S1, UC-03.S1, UC-03.S2 |
 | #2 Apresentação digital da rede de máquinas | UC-04 Visualizar mapa de rede das máquinas | UC-04.S1 |
+| #3 Alertas e notificações | UC-05 Receber e tratar alertas; UC-06 Configurar parâmetros de alerta | UC-05.S1, UC-05.S2, UC-06.S1 |
 
-Épicos seguintes (fora dos incrementos): #3 Alertas e notificações (UC-05, UC-06), #4 Gestão de rotas (UC-07 a UC-09), #5 Interligação entre parceiros (UC-10, UC-11), #6 Histórico (UC-12), #7 Algoritmos de previsão (UC-13), #8 Interface do cliente (UC-14 a UC-17), #9 Administração e segurança (UC-18 a UC-20), #10 Gestão da oferta alimentar e conformidade (UC-21 a UC-24).
+O 1.º incremento (v0.1) entrega o épico #1. O 2.º incremento (v0.2) entrega o épico #2 e os slices do épico #3, e o CR-01.
+
+Épicos seguintes (fora dos incrementos): #4 Gestão de rotas (UC-07 a UC-09), #5 Interligação entre parceiros (UC-10, UC-11), #6 Histórico (UC-12), #7 Algoritmos de previsão (UC-13), #8 Interface do cliente (UC-14 a UC-17), #9 Administração e segurança (UC-18 a UC-20), #10 Gestão da oferta alimentar e conformidade (UC-21 a UC-24).
 
 ## 3.4 Especificação das interações
 
@@ -70,6 +73,38 @@ Esta é a cópia em Markdown da SRS usada pelo agente de IA (OpenSpec). Contém 
 - **Fluxos de exceção:** E1 Mapa indisponível (o sistema mostra a lista de máquinas).
 - **BR:** BR-02, BR-03. **RNF:** RNF-02, RNF-06. **Slices:** UC-04.S1 (FB + E1).
 
+### UC-05 — Receber e tratar alertas
+
+- **Ator primário:** Gestor de operações. **Atores de suporte:** Sistema de IoT da máquina.
+- **Objetivo:** ser avisado automaticamente de falhas ou ruturas de stock imprevistas.
+- **Pré-condições:** a máquina está registada com os sensores IoT; existe um perfil de gestor de operações; existem parâmetros de alerta configurados.
+- **Pós-condições:** o gestor visualiza os alertas e, de acordo com cada alerta, procede ao seu tratamento.
+- **Fluxo básico:**
+  1. O sistema IoT envia dados de uma máquina (stock, validade, temperatura ou falha).
+  2. O sistema compara os dados com os parâmetros de alerta.
+  3. O sistema deteta uma condição de alerta e cria o alerta com a gravidade, a máquina e o motivo.
+  4. O sistema notifica o gestor na plataforma.
+  5. O gestor abre o alerta e consulta o detalhe e o estado atual da máquina.
+  6. O gestor decide a ação.
+  7. O gestor marca o alerta como tratado e indica a ação tomada.
+  8. O sistema atualiza o estado do alerta e regista o histórico.
+- **Fluxos alternativos:** A1 Filtrar alertas por prioridade, estado ou máquina (no passo 5). A2 Situação já normalizada: se os dados voltaram ao normal antes de o gestor abrir o alerta, o sistema indica isso no detalhe; o gestor segue para o passo 7.
+- **Fluxos de exceção:** E1 Dados inválidos do sensor: no passo 2, se os dados estão incompletos ou inválidos, o sistema ignora a leitura e regista o erro; termina sem alerta criado. E2 Falha ao notificar: o sistema tenta outra vez e o alerta fica na lista de alertas por tratar.
+- **BR:** BR-03, BR-04, BR-05, BR-06, BR-07, BR-08. **RNF:** RNF-01, RNF-06. **Slices:** UC-05.S1, UC-05.S2.
+
+### UC-06 — Configurar parâmetros de alerta
+
+- **Ator primário:** Gestor de operações.
+- **Objetivo:** o gestor define os critérios (stock mínimo, proximidade do fim da validade, temperatura) que fazem disparar os alertas.
+- **Fluxo básico:**
+  1. O gestor abre a configuração de alertas.
+  2. O sistema mostra os parâmetros atuais (stock mínimo, dias para o fim da validade e intervalo de temperatura).
+  3. O gestor escolhe a máquina e altera os valores.
+  4. O sistema valida os valores.
+  5. O sistema guarda e passa a usar os novos parâmetros nos dados que receber a seguir.
+- **Fluxos alternativos e de exceção:** A1 Aplicar os mesmos parâmetros a várias máquinas. A2 Repor os valores por defeito. E1 Valor inválido.
+- **BR:** BR-04, BR-05, BR-06. **Slices:** UC-06.S1.
+
 ## 3.5 Slices dos casos de utilização
 
 | Slice | UC | Fluxos cobertos | Valor entregue | Estado | Épico |
@@ -79,6 +114,9 @@ Esta é a cópia em Markdown da SRS usada pelo agente de IA (OpenSpec). Contém 
 | UC-03.S1 | UC-03 | Fluxo básico | Consulta do stock por produto, quantidades e lotes existentes na máquina | Implemented | 1 |
 | UC-03.S2 | UC-03 | FB + A1 + A2 + E1 | Consulta filtrada e pesquisa de produtos, incluindo o último stock conhecido quando a máquina está offline (BR-03) | Implemented | 1 |
 | UC-04.S1 | UC-04 | Fluxo básico + E1 | Visualização da localização e do estado de todas as máquinas da rede no mapa, com lista de contingência quando o mapa está indisponível | Implemented | 2 |
+| UC-05.S1 | UC-05 | Fluxo básico (passos 1 a 4) | Deteção de uma condição anormal, criação do alerta e notificação do gestor (BR-06, BR-07) | Implemented | 3 |
+| UC-05.S2 | UC-05 | FB + A1 + A2 + E1 + E2 | Consulta, filtragem e tratamento de alertas, com registo da ação tomada e do histórico (BR-07, BR-08) | Prepared | 3 |
+| UC-06.S1 | UC-06 | Fluxo básico + E1 | Configuração e validação dos parâmetros que determinam a emissão de alertas | Prepared | 3 |
 
 ## 3.6 Casos de teste (critérios de aceitação)
 
@@ -92,6 +130,10 @@ Esta é a cópia em Markdown da SRS usada pelo agente de IA (OpenSpec). Contém 
 | CT-03.2 | UC-03.S2 | Máquina com lote de produto com data de validade expirada há 1 dia | O gestor consulta a listagem de stock por lote | O lote aparece destacado a vermelho com a etiqueta «Expirado» e aviso de remoção obrigatória | BR-05 |
 | CT-04.1 | UC-04.S1 | Rede com 20 máquinas ativas em Aveiro | Abre a vista geral do mapa de rede | O mapa renderiza todos os pontos com cores associadas ao estado (verde = «Online», amarelo = «Alerta», cinzento = «Offline») | BR-02, RNF-02 |
 | CT-04.2 | UC-04.S1 | Ligação ao serviço de mapas indisponível | Abre o separador de visualização da rede | O sistema aciona o modo de contingência e mostra a lista de máquinas com filtro de estado | RNF-06 |
+| CT-05.1 | UC-05.S1 | Temperatura da máquina passou acima do limite máximo definido | O sensor IoT envia a leitura de temperatura | O sistema gera um alerta de prioridade «Alta», notifica o Gestor na plataforma e altera o estado da máquina para «Com alerta» | BR-06, BR-07 |
+| CT-05.2 | UC-05.S2 | Leitura do sensor vem corrompida ou com valores nulos | O sistema recebe o pacote de dados do sensor | O sistema rejeita a leitura, regista o erro de pacote nos logs e não emite falso alerta | RNF-06 |
+| CT-06.1 | UC-06.S1 | Gestor no ecrã de definição de alertas da máquina de vending | Define o stock mínimo para 5 unidades e a temperatura máxima para 8 °C e guarda | O sistema valida e passa a aplicar os novos limites nas próximas leituras enviadas pelos sensores | BR-04, BR-06 |
+| CT-06.2 | UC-06.S1 | Gestor a configurar parâmetros de alerta | Introduz um valor negativo no campo de stock mínimo ou limite de temperatura inválido | O sistema bloqueia a submissão e apresenta uma mensagem de aviso («Valor de parâmetro inválido») | RNF-03 |
 
 ## 3.7 Correspondência com o OpenSpec e rastreabilidade
 
@@ -102,6 +144,9 @@ Esta é a cópia em Markdown da SRS usada pelo agente de IA (OpenSpec). Contém 
 | UC-03 | UC-03.S1 | CT-03.1 | BR-04, RNF-02 | uc-03-s1-consultar-stock (arquivada) | Implemented |
 | UC-03 | UC-03.S2 | CT-03.2 | BR-05 | uc-03-s2-filtrar-stock (arquivada) | Implemented |
 | UC-04 | UC-04.S1 | CT-04.1, CT-04.2 | BR-02, RNF-02, RNF-06 | uc-04-s1-mapa-rede | Implemented |
+| UC-05 | UC-05.S1 | CT-05.1 | BR-06, BR-07, RNF-01 | uc-05-s1-detetar-alerta | Implemented |
+| UC-05 | UC-05.S2 | CT-05.2 | BR-07, BR-08, RNF-06 | uc-05-s2-tratar-alertas | Prepared |
+| UC-06 | UC-06.S1 | CT-06.1, CT-06.2 | BR-04, BR-06 | uc-06-s1-parametros-alerta | Prepared |
 
 ## 4.1 Regras do negócio
 
@@ -115,7 +160,9 @@ Esta é a cópia em Markdown da SRS usada pelo agente de IA (OpenSpec). Contém 
 | BR-06 | Cada máquina tem um intervalo de temperatura aceitável. Se a temperatura sair desse intervalo, o sistema cria um alerta de prioridade alta. | UC-02, UC-05, UC-06 |
 | BR-07 | Os alertas têm prioridade «Alta», «Média» ou «Baixa» e passam pelos estados «Por tratar», «Em análise» e «Tratado». | UC-05 |
 
-(BR-08 a BR-19 dizem respeito a épicos fora dos incrementos; ver a SRS completa.)
+| BR-08 | Quando um alerta é tratado, fica registada a ação tomada e o histórico do alerta. | UC-05, UC-12 |
+
+(BR-09 a BR-19 dizem respeito a épicos fora dos incrementos; ver a SRS completa.)
 
 ## 4.2 Requisitos não funcionais relevantes
 
@@ -123,6 +170,7 @@ Esta é a cópia em Markdown da SRS usada pelo agente de IA (OpenSpec). Contém 
 | --- | --- | --- | --- |
 | RNF-01 | Eficiência de desempenho | Os dados enviados pelas máquinas têm de aparecer atualizados no sistema com pouco atraso. | No máximo 30 s entre a leitura do sensor e a atualização no ecrã. |
 | RNF-02 | Eficiência de desempenho | As páginas principais (mapa, lista de máquinas e alertas) têm de carregar depressa com a rede toda. | Carregamento em 3 s ou menos. |
+| RNF-03 | Usabilidade | O cliente tem de conseguir pedir uma visita ou reportar uma situação sem formação. | Um utilizador novo submete o pedido em menos de 2 minutos, sem ajuda. |
 | RNF-06 | Fiabilidade | O sistema não pode mostrar dados antigos como se fossem atuais. | Dados de máquinas offline aparecem sempre com a hora da última atualização e o estado «Offline» (BR-03). |
 | RNF-07 | Segurança | O acesso exige autenticação e respeita as permissões do perfil e a separação entre entidades. | Nenhum acesso a dados de outra entidade nos testes e toda a comunicação por HTTPS. |
 | RNF-09 | Compatibilidade | A plataforma tem de funcionar nos browsers atuais. | Últimas duas versões de Chrome, Edge, Firefox e Safari. |
