@@ -52,7 +52,11 @@ paths:
         '404': { description: Máquina não encontrada }
   /api/alerts:
     get:
-      summary: Listar alertas, mais recentes primeiro (UC-05.S1, notificação do gestor na plataforma)
+      summary: Listar alertas, mais recentes primeiro (UC-05.S1 notificação; UC-05.S2 A1 filtros)
+      parameters:
+        - { name: prioridade, in: query, required: false, schema: { type: string, enum: [Alta, Média, Baixa] } }
+        - { name: estado, in: query, required: false, schema: { type: string, enum: [Por tratar, Em análise, Tratado] } }
+        - { name: maquinaId, in: query, required: false, schema: { type: string, format: uuid } }
       responses:
         '200':
           description: Alertas com máquina, prioridade, estado, motivo e leitura que os gerou
@@ -61,6 +65,59 @@ paths:
               schema:
                 type: array
                 items: { $ref: '#/components/schemas/Alert' }
+        '400': { description: Filtro com valor desconhecido }
+  /api/alerts/{id}:
+    parameters:
+      - { name: id, in: path, required: true, schema: { type: integer } }
+    get:
+      summary: Detalhe do alerta com estado atual da máquina, situação normalizada e histórico (UC-05.S2 passo 5, A2)
+      responses:
+        '200':
+          description: Detalhe do alerta
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/AlertDetail' }
+        '404': { description: Alerta não encontrado }
+    patch:
+      summary: Tratar o alerta (UC-05.S2 passos 7 e 8, BR-08)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [estado]
+              properties:
+                estado: { type: string, enum: [Em análise, Tratado] }
+                acao: { type: string, maxLength: 500, description: Obrigatória quando o estado é Tratado (BR-08) }
+      responses:
+        '200':
+          description: Alerta atualizado, com o histórico
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/AlertDetail' }
+        '400': { description: "«Indique a ação tomada», «O alerta já foi tratado» ou estado desconhecido" }
+        '404': { description: Alerta não encontrado }
+  /api/sensor-reading-errors:
+    get:
+      summary: Leituras de sensores rejeitadas por estarem incompletas ou corrompidas (UC-05.S2 E1, RNF-06)
+      parameters:
+        - { name: sensorId, in: query, required: false, schema: { type: string } }
+      responses:
+        '200':
+          description: Últimos 100 erros, mais recentes primeiro
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: object
+                  required: [sensorId, payload, motivo, recebidoEm]
+                  properties:
+                    sensorId: { type: string }
+                    payload: { type: string }
+                    motivo: { type: string }
+                    recebidoEm: { type: string, format: date-time }
   /api/health:
     get:
       summary: Verificação da API e da base de dados (esqueleto)
@@ -83,6 +140,29 @@ components:
         valor: { type: number, nullable: true, description: Valor lido que gerou o alerta }
         horaLeitura: { type: string, format: date-time, nullable: true }
         criadoEm: { type: string, format: date-time }
+    AlertDetail:
+      allOf:
+        - $ref: '#/components/schemas/Alert'
+        - type: object
+          required: [estadoMaquina, ultimaLeitura, situacaoNormalizada, historico]
+          properties:
+            estadoMaquina: { type: string, enum: [online, alerta, offline], nullable: true }
+            ultimaLeitura:
+              type: object
+              nullable: true
+              properties:
+                temperatura: { type: number }
+                timestamp: { type: string, format: date-time }
+            situacaoNormalizada: { type: boolean, description: "A2: a última leitura, posterior ao alerta, está dentro dos limites" }
+            historico:
+              type: array
+              items:
+                type: object
+                required: [estado, acao, em]
+                properties:
+                  estado: { type: string, enum: [Por tratar, Em análise, Tratado] }
+                  acao: { type: string, nullable: true }
+                  em: { type: string, format: date-time }
     MachineSummary:
       type: object
       required: [id, localizacao, modelo, estado, ultimaAtualizacao, latitude, longitude]

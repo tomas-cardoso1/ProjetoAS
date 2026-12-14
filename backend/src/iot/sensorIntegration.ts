@@ -15,6 +15,11 @@ interface ReadingHandler {
 
 type PresenceWaiter = (isOnline: boolean) => void;
 
+/** UC-05.S2 E1: chamado quando chega uma leitura incompleta ou corrompida, que é ignorada. */
+export type InvalidReadingHandler = (sensorId: string, payload: string, motivo: string) => Promise<void> | void;
+
+type ParsedReading = { reading: SensorReading } | { error: string };
+
 export class MqttSensorIntegration implements SensorIntegration {
   private client?: MqttClient;
   private readonly readingHandlers = new Map<string, ReadingHandler>();
@@ -24,6 +29,7 @@ export class MqttSensorIntegration implements SensorIntegration {
   constructor(
     private readonly url = process.env.MQTT_URL ?? 'mqtt://localhost:1883',
     private readonly presenceTimeoutMs = 3000,
+    private readonly onInvalidReading?: InvalidReadingHandler,
   ) {}
 
   async associate(
@@ -175,41 +181,52 @@ export class MqttSensorIntegration implements SensorIntegration {
     const handler = this.readingHandlers.get(sensorId);
     if (!handler) return;
 
-    const reading = this.parseReading(payload);
-    if (!reading) return;
+    const parsed = this.parseReading(payload);
+    if ('error' in parsed) {
+      // E1: a leitura é ignorada (não chega à avaliação de alertas) e o erro fica registado.
+      void Promise.resolve(this.onInvalidReading?.(sensorId, payload.toString(), parsed.error)).catch(() => undefined);
+      return;
+    }
+    const reading = parsed.reading;
 
     if (!handler.active) handler.queued.push(reading);
     else this.enqueue(handler, reading);
   }
 
-  private parseReading(payload: Buffer): SensorReading | undefined {
+  private parseReading(payload: Buffer): ParsedReading {
+    let value: unknown;
     try {
-      const value: unknown = JSON.parse(payload.toString());
-      if (!value || typeof value !== 'object') return undefined;
+      value = JSON.parse(payload.toString());
+    } catch {
+      return { error: 'Pacote corrompido (JSON inválido)' };
+    }
+    if (!value || typeof value !== 'object' || Array.isArray(value)) {
+      return { error: 'Pacote corrompido (não é um objeto)' };
+    }
 
-      const reading = value as Record<string, unknown>;
-      if (
-        typeof reading.timestamp !== 'string' ||
-        Number.isNaN(Date.parse(reading.timestamp)) ||
-        typeof reading.temperatura !== 'number' ||
-        !Number.isFinite(reading.temperatura) ||
-        typeof reading.estadoOperacional !== 'string' ||
-        !Array.isArray(reading.produtos) ||
-        !Array.isArray(reading.lotes)
-      ) {
-        return undefined;
-      }
+    const reading = value as Record<string, unknown>;
+    if (typeof reading.timestamp !== 'string' || Number.isNaN(Date.parse(reading.timestamp))) {
+      return { error: 'Campo timestamp em falta ou inválido' };
+    }
+    if (typeof reading.temperatura !== 'number' || !Number.isFinite(reading.temperatura)) {
+      return { error: 'Campo temperatura em falta ou inválido' };
+    }
+    if (typeof reading.estadoOperacional !== 'string') {
+      return { error: 'Campo estadoOperacional em falta ou inválido' };
+    }
+    if (!Array.isArray(reading.produtos) || !Array.isArray(reading.lotes)) {
+      return { error: 'Campos produtos ou lotes em falta ou inválidos' };
+    }
 
-      return {
+    return {
+      reading: {
         timestamp: reading.timestamp,
         temperatura: reading.temperatura,
         estadoOperacional: reading.estadoOperacional,
         produtos: reading.produtos,
         lotes: reading.lotes,
-      };
-    } catch {
-      return undefined;
-    }
+      },
+    };
   }
 
   private enqueue(handler: ReadingHandler, reading: SensorReading): void {

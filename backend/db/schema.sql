@@ -59,3 +59,24 @@ CREATE INDEX IF NOT EXISTS machine_alerts_active_idx
 ALTER TABLE machine_alerts ADD COLUMN IF NOT EXISTS alert_type TEXT NOT NULL DEFAULT 'temperatura';
 ALTER TABLE machine_alerts ADD COLUMN IF NOT EXISTS reading_value DOUBLE PRECISION;
 ALTER TABLE machine_alerts ADD COLUMN IF NOT EXISTS reading_timestamp TIMESTAMPTZ;
+
+-- UC-05.S2: histórico de cada alerta (mudanças de estado e ação tomada, BR-08).
+CREATE TABLE IF NOT EXISTS machine_alert_history (
+  id BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+  alert_id BIGINT NOT NULL REFERENCES machine_alerts(id) ON DELETE CASCADE,
+  state TEXT NOT NULL CHECK (state IN ('Por tratar', 'Em análise', 'Tratado')),
+  action TEXT,
+  changed_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+
+CREATE INDEX IF NOT EXISTS machine_alert_history_alert_idx
+  ON machine_alert_history (alert_id, changed_at);
+
+-- UC-05.S2 E1: leituras rejeitadas por estarem incompletas ou corrompidas (RNF-06).
+CREATE TABLE IF NOT EXISTS sensor_reading_errors (
+  id BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+  sensor_id TEXT NOT NULL,
+  payload TEXT NOT NULL,
+  reason TEXT NOT NULL,
+  received_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);
