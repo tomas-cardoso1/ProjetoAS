@@ -1,6 +1,6 @@
-﻿# Projeto de AS — God's Eye
+# Projeto de AS — God's Eye
 
-**Versão:** Ultima atualização : 27/11/2026
+**Versão:** v0.2 (2.º incremento) · Última atualização: 15/12/2026
 
 ## Elementos do grupo
 
@@ -11,23 +11,54 @@
 
 ## Descrição
 
-Projeto desenvolvido no âmbito da unidade curricular de Análise de Sistemas (AS).
+Projeto desenvolvido no âmbito da unidade curricular de Análise de Sistemas (AS). O God's Eye (DPVending) monitoriza uma rede de máquinas de vending a partir de sensores IoT: estado de cada máquina, stock e validades, mapa da rede e alertas.
 
-## Agente e ferramentas de AI
+## Incrementos entregues
+
+| Incremento | Tag | Conteúdo |
+|---|---|---|
+| 1.º | v0.1 | Épico #1: UC-01.S1 registar máquina, UC-02.S1 consultar estado, UC-03.S1 e UC-03.S2 stock e validades |
+| 2.º | v0.2 | Épico #2: UC-04.S1 mapa da rede. Épico #3: UC-05.S1 detetar alerta, UC-05.S2 tratar alertas, UC-06.S1 parâmetros de alerta. CR-01: máquina Offline ao fim de 10 minutos sem dados |
+
+## Organização do repositório
+
+| Pasta | Conteúdo |
+|---|---|
+| `backend/` | API de serviços (Node.js, Fastify), integração IoT (MQTT), simulador de sensores e testes unitários (Vitest) |
+| `frontend/` | Aplicação Web (React, Vite) e testes Playwright: `e2e/` (ponta a ponta) e `e2e/api/` (testes à API) |
+| `docs/srs/` | SRS em Markdown (E4b), usada pelo agente |
+| `docs/design/`, `docs/adr/`, `docs/api/` | E5 Desenho, decisões de arquitetura (ADR-001 a ADR-007) e contrato OpenAPI |
+| `docs/cr/` | Pedidos de alteração (CR-01) |
+| `docs/qa/` | Relatórios do Lighthouse da v0.2 |
+| `openspec/` | Configuração, specs consolidadas (`specs/`) e changes arquivadas (`changes/archive/`) |
+| `assets/` | Entregáveis em PDF, diagramas, protótipos e apresentações |
+| `.github/workflows/` | Pipeline de integração contínua |
+
+## Agente e ferramentas de IA
 
 | | |
 |---|---|
-| **Agente** | Codex |
-| **Modelo** | GPT-6-Luna |
+| **Agentes** | Codex (GPT-6-Luna) na Iteração 4; Claude na Iteração 5 (2.º incremento, testes Playwright e pipeline) |
 | **Versão do OpenSpec** | 1.17.0 |
 
-As skills do OpenSpec usadas pelo agente estão em `.agents/skills`; as changes arquivadas estão em `openspec/changes/archive/` e as specs resultantes em `openspec/specs/`.
+As skills do OpenSpec usadas pelo agente estão em `.agents/skills`. O uso de IA e a forma como o grupo verificou os testes gerados estão descritos no E6 (secção 1.2).
 
-## Como correr o 1.º incremento
+## Como correr a aplicação
+
+Requisitos: Docker Desktop e Node.js 22.
 
 1. Base de dados e broker MQTT: `docker compose up -d`
 2. Backend (pasta `backend`): `npm install`, `npm run db:reset` e `npm run dev`
-3. Frontend (pasta `frontend`): `npm install` e `npm run dev`
-4. Testes:
-   - unitários e de API (pasta `backend`): `npm test`
-   - E2E com Playwright (pasta `frontend`): `npm run test:e2e`
+3. Frontend (pasta `frontend`): `npm install` e `npm run dev`, e abrir http://localhost:5173
+4. Simulador de sensores (opcional, pasta `backend`): `npm run simulador`
+
+Os dados de teste (`npm run db:reset`) usam a hora em que são criados: ao fim de 10 minutos sem leituras as máquinas passam a Offline (BR-03, CR-01). Para voltar a ter máquinas online, basta correr de novo `npm run db:reset`.
+
+## Testes
+
+- Unitários (pasta `backend`): `npm test`
+- Playwright, à API e de ponta a ponta (pasta `frontend`, com o `docker compose` a correr): `npm run test:e2e`
+- Só os testes de um caso de utilização: `npx playwright test --grep "CT-05"`
+- Specs: `npx -y @fission-ai/openspec@1.17.0 validate --all --strict`
+
+O pipeline (`.github/workflows/ci.yml`) corre a compilação, a validação das specs e todos os testes Playwright em cada pull request. O ramo `main` só aceita pull requests aprovados e com o pipeline a passar.
