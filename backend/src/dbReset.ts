@@ -81,7 +81,7 @@ async function resetDatabase(): Promise<void> {
         JSON.stringify(stockProducts),
         JSON.stringify(stockLots),
         offlineMachineId,
-        new Date(seededAt - 16 * 60 * 1000),
+        new Date(seededAt - 12 * 60 * 1000),
         7.2,
         'normal',
         '[]',

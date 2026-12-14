@@ -1,6 +1,7 @@
 export type MachineState = 'online' | 'alerta' | 'offline';
 
-const OFFLINE_AFTER_MILLISECONDS = 15 * 60 * 1000;
+// BR-03 (alterada pelo CR-01): Offline depois de mais de 10 minutos sem dados.
+const OFFLINE_AFTER_MILLISECONDS = 10 * 60 * 1000;
 
 export function calculateMachineState(
   latestReadingAt: Date | null,

@@ -3,7 +3,7 @@
 **Estado:** aceite
 
 ## Contexto
-BR-02 e BR-03: uma máquina é Online, Com alerta ou Offline; passa a Offline após mais de 15 minutos sem enviar dados. RNF-06: em Offline mostrar a hora da última atualização.
+BR-02 e BR-03: uma máquina é Online, Com alerta ou Offline; passa a Offline após mais de 10 minutos sem enviar dados (limite alterado de 15 para 10 minutos pelo CR-01, docs/cr/CR-01.md; a decisão deste ADR mantém-se). RNF-06: em Offline mostrar a hora da última atualização.
 
 ## Decisão
 O estado não é guardado. Calcula-se a cada consulta a partir da hora da última leitura e dos alertas ativos, com prioridade para Offline. Cada leitura guarda a hora de origem.

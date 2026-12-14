@@ -215,7 +215,7 @@ components:
         id: { type: string, format: uuid }
         localizacao: { type: string }
         modelo: { type: string }
-        estado: { type: string, enum: [online, alerta, offline], description: "BR-02; Offline após mais de 15 minutos sem dados (BR-03, ADR-004)" }
+        estado: { type: string, enum: [online, alerta, offline], description: "BR-02; Offline após mais de 10 minutos sem dados (BR-03 alterada pelo CR-01, ADR-004)" }
         ultimaAtualizacao: { type: string, format: date-time, nullable: true }
         latitude: { type: number, nullable: true, description: "Coordenada WGS84 da máquina (UC-04.S1); null se ainda não estiver georreferenciada" }
         longitude: { type: number, nullable: true }
@@ -233,7 +233,7 @@ components:
       properties:
         maquinaId: { type: string, format: uuid }
         ultimaAtualizacao: { type: string, format: date-time, nullable: true }
-        dadosAtuais: { type: boolean, description: Indica se a última leitura tem até 15 minutos. }
+        dadosAtuais: { type: boolean, description: Indica se a última leitura tem até 10 minutos (BR-03, CR-01). }
         produtos:
           type: array
           items: { $ref: '#/components/schemas/StockProduct' }

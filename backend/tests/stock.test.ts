@@ -97,8 +97,8 @@ describe('UC-03.S2 filtros e pesquisa de stock', () => {
     expect(stock?.produtos[0]?.lotes.map((lot) => lot.estado)).toEqual(['Expirado']);
   });
 
-  it('assinala o último stock como não atual depois de 15 minutos', async () => {
-    const lastReading = new Date(now.getTime() - 16 * 60 * 1000);
+  it('assinala o último stock como não atual depois de 10 minutos', async () => {
+    const lastReading = new Date(now.getTime() - 11 * 60 * 1000);
     const stock = await createService(lastReading).getByMachineId(machineId);
 
     expect(stock?.dadosAtuais).toBe(false);
