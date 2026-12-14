@@ -3,22 +3,27 @@ schema: spec-driven
 context: |
   Escrever todos os artefactos em português de Portugal.
   Projeto: God's Eye (DPVending), monitorização de máquinas de vending a partir de sensores IoT.
-  Requisitos: SRS em assets/E4b-SRS (BR, RNF e casos de teste CT-nn.k); as specs têm origem na SRS.
+  Requisitos: SRS em docs/srs/E4b-SRS.md (cópia em Markdown do E4b; BR, RNF e casos de teste CT-nn.k); as specs têm origem na SRS.
+  Pedidos de alteração (change requests): docs/cr/CR-nn.md.
   Atores: Administrador do sistema, Gestor de operações, Técnico de reposição e manutenção.
   Arquitetura: docs/design/E5-Desenho.md. Camadas: Interface, Lógica do domínio, Infraestrutura.
   Módulos: Aplicação Web, API de serviços, Gestão de máquinas e estado, Gestão de stock e validades,
   Integração com sensores IoT, Broker MQTT, Repositório de dados dos clientes e Repositório de dados do sistema;
   futuros: Alertas, Integração com parceiros e Repositório de dados dos parceiros.
-  Decisões: docs/adr/ (ADR-001 stack; ADR-004 estado derivado; ADR-005 broker MQTT; ADR-006 separação lógica dos repositórios).
+  Decisões: docs/adr/ (ADR-001 stack; ADR-002 estratégia de teste; ADR-004 estado derivado; ADR-005 broker MQTT; ADR-006 separação lógica dos repositórios).
   Contrato da API: docs/api/openapi.yaml. Não criar endpoints fora do contrato.
   Integração IoT através de MQTT (ADR-005); o simulador do 1.º incremento publica no broker.
   Leituras IoT não são recebidas pela API REST. Os repositórios são separados logicamente (ADR-006);
   tecnologia e localização física ainda por confirmar.
 rules:
+  proposal:
+    - Se a change implementa um CR, o Why remete para docs/cr/CR-nn.md, sem repetir a justificação.
+  specs:
+    - Para alterar um requirement existente, usar MODIFIED com o bloco completo (cabeçalho, texto e todos os scenarios); nunca ADDED com o mesmo nome.
   design:
     - Indicar os módulos (E5 2.3) e os endpoints afetados.
     - Referir os ADR aplicáveis; um desvio à arquitetura exige um ADR novo.
   tasks:
-    - Cada scenario tem uma tarefa de teste.
-    - O nome de cada teste começa pelo ID do caso de teste (CT-nn.k).
-    - Os testes do slice passam antes do arquivo.
+    - Para cada scenario, um teste Playwright com o ID CT no título; os testes passam antes do arquivo.
+    - Regras de negócio e valores de fronteira verificados com testes Playwright à API (fixture request, pasta frontend/e2e/api); fluxo principal do slice com um teste de ponta a ponta pela interface (frontend/e2e).
+    - Os testes usam os valores de entrada e o resultado esperado da tabela de casos de teste da SRS.
