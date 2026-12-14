@@ -10,7 +10,7 @@ async function resetDatabase(): Promise<void> {
     await client.query('BEGIN');
     await client.query(schema);
     await client.query(
-      'TRUNCATE TABLE machine_alerts, machine_readings, digital_twins, sensor_associations, machines, customers RESTART IDENTITY CASCADE',
+      'TRUNCATE TABLE sensor_reading_errors, machine_alert_history, machine_alerts, machine_readings, digital_twins, sensor_associations, machines, customers RESTART IDENTITY CASCADE',
     );
     await client.query('INSERT INTO customers (id, name) VALUES ($1, $2)', [
       'cliente-ct-01',
@@ -154,8 +154,12 @@ async function seedAveiroNetwork(
     );
     if (machine.state === 'alerta') {
       await client.query(
-        `INSERT INTO machine_alerts (machine_id, alert_type, priority, state, description, reading_value, reading_timestamp)
-         VALUES ($1, 'temperatura', 'Alta', 'Por tratar', 'Temperatura de 11.5 °C acima do máximo de 8 °C', 11.5, $2)`,
+        `WITH created AS (
+           INSERT INTO machine_alerts (machine_id, alert_type, priority, state, description, reading_value, reading_timestamp)
+           VALUES ($1, 'temperatura', 'Alta', 'Por tratar', 'Temperatura de 11.5 °C acima do máximo de 8 °C', 11.5, $2)
+           RETURNING id
+         )
+         INSERT INTO machine_alert_history (alert_id, state) SELECT id, 'Por tratar' FROM created`,
         [id, new Date(seededAt - minutesAgo * 60 * 1000)],
       );
     }

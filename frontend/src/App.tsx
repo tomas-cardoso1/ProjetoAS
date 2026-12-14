@@ -1,6 +1,7 @@
 ﻿import { useCallback, useEffect, useState } from 'react';
 import { NetworkMap } from './NetworkMap';
 import { AlertNotifications } from './AlertNotifications';
+import { AlertsPanel } from './AlertsPanel';
 
 import type { FormEvent } from 'react';
 
@@ -286,6 +287,13 @@ function App() {
         selectedMachineId={selectedMachineId}
         onSelectMachine={setSelectedMachineId}
         onOpenMachineStatus={openMachineStatus}
+      />
+      <AlertsPanel
+        machines={machines}
+        onOpenMachine={(machineId) => {
+          setSelectedMachineId(machineId);
+          openMachineStatus();
+        }}
       />
       <section className="machine-section" aria-labelledby="machine-status-heading">
         <h2 id="machine-status-heading">Estado das máquinas</h2>

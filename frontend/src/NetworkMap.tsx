@@ -30,7 +30,7 @@ export const STATE_COLORS: Record<MachineState, string> = {
   offline: '#8a8f98',
 };
 
-const STATE_LABELS: Record<MachineState, string> = {
+export const STATE_LABELS: Record<MachineState, string> = {
   online: 'Online',
   alerta: 'Com alerta',
   offline: 'Offline',

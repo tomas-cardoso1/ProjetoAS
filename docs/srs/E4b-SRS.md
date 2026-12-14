@@ -115,7 +115,7 @@ O 1.º incremento (v0.1) entrega o épico #1. O 2.º incremento (v0.2) entrega o
 | UC-03.S2 | UC-03 | FB + A1 + A2 + E1 | Consulta filtrada e pesquisa de produtos, incluindo o último stock conhecido quando a máquina está offline (BR-03) | Implemented | 1 |
 | UC-04.S1 | UC-04 | Fluxo básico + E1 | Visualização da localização e do estado de todas as máquinas da rede no mapa, com lista de contingência quando o mapa está indisponível | Implemented | 2 |
 | UC-05.S1 | UC-05 | Fluxo básico (passos 1 a 4) | Deteção de uma condição anormal, criação do alerta e notificação do gestor (BR-06, BR-07) | Implemented | 3 |
-| UC-05.S2 | UC-05 | FB + A1 + A2 + E1 + E2 | Consulta, filtragem e tratamento de alertas, com registo da ação tomada e do histórico (BR-07, BR-08) | Prepared | 3 |
+| UC-05.S2 | UC-05 | FB + A1 + A2 + E1 + E2 | Consulta, filtragem e tratamento de alertas, com registo da ação tomada e do histórico (BR-07, BR-08) | Implemented | 3 |
 | UC-06.S1 | UC-06 | Fluxo básico + E1 | Configuração e validação dos parâmetros que determinam a emissão de alertas | Prepared | 3 |
 
 ## 3.6 Casos de teste (critérios de aceitação)
@@ -132,6 +132,9 @@ O 1.º incremento (v0.1) entrega o épico #1. O 2.º incremento (v0.2) entrega o
 | CT-04.2 | UC-04.S1 | Ligação ao serviço de mapas indisponível | Abre o separador de visualização da rede | O sistema aciona o modo de contingência e mostra a lista de máquinas com filtro de estado | RNF-06 |
 | CT-05.1 | UC-05.S1 | Temperatura da máquina passou acima do limite máximo definido | O sensor IoT envia a leitura de temperatura | O sistema gera um alerta de prioridade «Alta», notifica o Gestor na plataforma e altera o estado da máquina para «Com alerta» | BR-06, BR-07 |
 | CT-05.2 | UC-05.S2 | Leitura do sensor vem corrompida ou com valores nulos | O sistema recebe o pacote de dados do sensor | O sistema rejeita a leitura, regista o erro de pacote nos logs e não emite falso alerta | RNF-06 |
+| CT-05.3 | UC-05.S2 | Gestor com um alerta «Por tratar» aberto no detalhe | Marca o alerta «Em análise» e depois «Tratado», indicando a ação tomada | O sistema guarda o novo estado e a ação, mostra o histórico com os três estados e a máquina deixa de estar «Com alerta» se não tiver outros alertas ativos; sem ação, recusa com «Indique a ação tomada» | BR-07, BR-08 |
+| CT-05.4 | UC-05.S2 | Existem alertas de várias prioridades, estados e máquinas | O gestor filtra por prioridade «Alta» e estado «Por tratar», ou por uma máquina | O sistema mostra apenas os alertas que cumprem todos os filtros | BR-07 |
+| CT-05.5 | UC-05.S2 | A temperatura da máquina voltou ao intervalo aceitável depois de o alerta ser criado | O gestor abre o detalhe do alerta | O sistema indica «Situação já normalizada» e permite marcar o alerta como tratado | BR-06, BR-08 |
 | CT-06.1 | UC-06.S1 | Gestor no ecrã de definição de alertas da máquina de vending | Define o stock mínimo para 5 unidades e a temperatura máxima para 8 °C e guarda | O sistema valida e passa a aplicar os novos limites nas próximas leituras enviadas pelos sensores | BR-04, BR-06 |
 | CT-06.2 | UC-06.S1 | Gestor a configurar parâmetros de alerta | Introduz um valor negativo no campo de stock mínimo ou limite de temperatura inválido | O sistema bloqueia a submissão e apresenta uma mensagem de aviso («Valor de parâmetro inválido») | RNF-03 |
 
@@ -145,7 +148,7 @@ O 1.º incremento (v0.1) entrega o épico #1. O 2.º incremento (v0.2) entrega o
 | UC-03 | UC-03.S2 | CT-03.2 | BR-05 | uc-03-s2-filtrar-stock (arquivada) | Implemented |
 | UC-04 | UC-04.S1 | CT-04.1, CT-04.2 | BR-02, RNF-02, RNF-06 | uc-04-s1-mapa-rede | Implemented |
 | UC-05 | UC-05.S1 | CT-05.1 | BR-06, BR-07, RNF-01 | uc-05-s1-detetar-alerta | Implemented |
-| UC-05 | UC-05.S2 | CT-05.2 | BR-07, BR-08, RNF-06 | uc-05-s2-tratar-alertas | Prepared |
+| UC-05 | UC-05.S2 | CT-05.2, CT-05.3, CT-05.4, CT-05.5 | BR-07, BR-08, RNF-06 | uc-05-s2-tratar-alertas | Implemented |
 | UC-06 | UC-06.S1 | CT-06.1, CT-06.2 | BR-04, BR-06 | uc-06-s1-parametros-alerta | Prepared |
 
 ## 4.1 Regras do negócio

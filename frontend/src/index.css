@@ -486,3 +486,55 @@ code {
 .alert-notification button + button {
   margin-left: 0;
 }
+
+/* UC-05.S2: lista, filtros e tratamento de alertas */
+.alerts-section {
+  margin-bottom: 2rem;
+  text-align: left;
+}
+
+.alerts-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+  margin-bottom: 0.75rem;
+}
+
+.alerts-filters label {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.alerts-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.alerts-table th,
+.alerts-table td {
+  border-bottom: 1px solid #d0d4da;
+  padding: 0.4rem;
+  text-align: left;
+}
+
+.alert-detail {
+  margin-top: 1rem;
+  padding: 1rem;
+  border: 1px solid #d0d4da;
+  border-radius: 8px;
+}
+
+.alert-normalized {
+  padding: 0.5rem;
+  border-radius: 6px;
+  background: #e6f4ea;
+  color: #14532d;
+}
+
+.alert-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  max-width: 32rem;
+}

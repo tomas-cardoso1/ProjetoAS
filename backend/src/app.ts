@@ -4,7 +4,8 @@ import { createMachineRegistrationService } from './machines/createRegistrationS
 import { createMachineStatusService } from './machines/createMachineStatusService';
 import { createStockService } from './stock/createStockService';
 import { createAlertService } from './alerts/createAlertService';
-import type { AlertService } from './alerts/alerts';
+import { AlertNotFoundError, AlertTreatmentError, type AlertFilter, type AlertService, type AlertTreatment } from './alerts/alerts';
+import { PostgresReadingErrorLog } from './iot/readingErrorLog';
 import {
   ClientNotFoundError,
   MachineRegistrationService,
@@ -113,8 +114,65 @@ export function buildApp(
     },
   );
 
-  // UC-05.S1: alertas para notificação do gestor na plataforma.
-  app.get('/api/alerts', async () => alertService.list());
+  // UC-05.S1: alertas para notificação do gestor na plataforma; UC-05.S2 A1: filtros.
+  app.get<{ Querystring: AlertFilter }>(
+    '/api/alerts',
+    {
+      schema: {
+        querystring: {
+          type: 'object',
+          properties: {
+            prioridade: { type: 'string', enum: ['Alta', 'Média', 'Baixa'] },
+            estado: { type: 'string', enum: ['Por tratar', 'Em análise', 'Tratado'] },
+            maquinaId: { type: 'string' },
+          },
+        },
+      },
+    },
+    async (request) => alertService.list(request.query),
+  );
+
+  // UC-05.S2 passo 5 e A2: detalhe do alerta, estado atual da máquina e histórico.
+  app.get<{ Params: { id: string } }>('/api/alerts/:id', async (request, reply) => {
+    const id = Number(request.params.id);
+    const alert = Number.isInteger(id) && id > 0 ? await alertService.getDetail(id) : null;
+    if (!alert) return reply.code(404).send({ message: 'Alerta não encontrado' });
+    return alert;
+  });
+
+  // UC-05.S2 passos 7 e 8: tratar o alerta, com a ação tomada (BR-08).
+  app.patch<{ Params: { id: string }; Body: AlertTreatment }>(
+    '/api/alerts/:id',
+    {
+      schema: {
+        body: {
+          type: 'object',
+          required: ['estado'],
+          properties: {
+            estado: { type: 'string', enum: ['Em análise', 'Tratado'] },
+            acao: { type: 'string', maxLength: 500 },
+          },
+        },
+      },
+    },
+    async (request, reply) => {
+      const id = Number(request.params.id);
+      if (!Number.isInteger(id) || id <= 0) return reply.code(404).send({ message: 'Alerta não encontrado' });
+      try {
+        return await alertService.treat(id, request.body);
+      } catch (error) {
+        if (error instanceof AlertNotFoundError) return reply.code(404).send({ message: error.message });
+        if (error instanceof AlertTreatmentError) return reply.code(400).send({ message: error.message });
+        throw error;
+      }
+    },
+  );
+
+  // UC-05.S2 E1 (RNF-06): leituras rejeitadas, para consulta do registo de erros.
+  const readingErrors = new PostgresReadingErrorLog(pool);
+  app.get<{ Querystring: { sensorId?: string } }>('/api/sensor-reading-errors', async (request) =>
+    readingErrors.list(request.query.sensorId),
+  );
 
   return app;
 }
