@@ -50,6 +50,17 @@ paths:
             application/json:
               schema: { $ref: '#/components/schemas/MachineStock' }
         '404': { description: Máquina não encontrada }
+  /api/alerts:
+    get:
+      summary: Listar alertas, mais recentes primeiro (UC-05.S1, notificação do gestor na plataforma)
+      responses:
+        '200':
+          description: Alertas com máquina, prioridade, estado, motivo e leitura que os gerou
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/Alert' }
   /api/health:
     get:
       summary: Verificação da API e da base de dados (esqueleto)
@@ -58,6 +69,20 @@ paths:
         '503': { description: Base de dados indisponível }
 components:
   schemas:
+    Alert:
+      type: object
+      required: [id, maquinaId, maquina, tipo, prioridade, estado, motivo, valor, horaLeitura, criadoEm]
+      properties:
+        id: { type: integer }
+        maquinaId: { type: string, format: uuid }
+        maquina: { type: string, description: Localização da máquina }
+        tipo: { type: string, example: temperatura }
+        prioridade: { type: string, enum: [Alta, Média, Baixa], description: BR-07 }
+        estado: { type: string, enum: [Por tratar, Em análise, Tratado], description: BR-07 }
+        motivo: { type: string }
+        valor: { type: number, nullable: true, description: Valor lido que gerou o alerta }
+        horaLeitura: { type: string, format: date-time, nullable: true }
+        criadoEm: { type: string, format: date-time }
     MachineSummary:
       type: object
       required: [id, localizacao, modelo, estado, ultimaAtualizacao, latitude, longitude]

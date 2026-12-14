@@ -12,7 +12,7 @@
 |------------|------------------------------------------------------|-------------------------------------------------------------------------------------------------------------|
 | 2026/11/24 | Luís Oliveira, Tomás Cardoso, Margarida Teixeira, Jéssica Zheng | Definição da arquitetura e API de integração |
 | 2026/11/26 |   Luís Oliveira, Tomás Cardoso, Margarida Teixeira, Jéssica Zheng |     Atualização da arquitetura e diagramas |
-| 2026/12/15 | Luís Oliveira, Tomás Cardoso, Margarida Teixeira, Jéssica Zheng | v1.1: ADR-002 revisto (estratégia de teste com Playwright), ADR-007 (mapa da rede), endpoint GET /api/machines com coordenadas, mapeamento do slice UC-04.S1 |
+| 2026/12/15 | Luís Oliveira, Tomás Cardoso, Margarida Teixeira, Jéssica Zheng | v1.1: ADR-002 revisto (estratégia de teste com Playwright), ADR-007 (mapa da rede), endpoint GET /api/machines com coordenadas, módulo de Alertas e endpoints /api/alerts, mapeamento dos slices UC-04.S1, UC-05.S1, UC-05.S2 e UC-06.S1 |
 
 # Introdução
 
@@ -92,7 +92,7 @@ A Aplicação Web (camada de interface) comunica apenas com a API de serviços, 
 - **Repositório de dados do sistema:** guarda os dados das máquinas, as associações a sensores, as leituras, os produtos, o stock  e os lotes.
 - **Repositório de dados dos parceiros:** destina-se aos dados necessários à integração com parceiros, prevista para um incremento futuro.
 
-Entram no 1.º incremento a Aplicação Web, a API de serviços, a Gestão de máquinas e estado, a Gestão de stock e validades, a Integração com sensores IoT, o Broker MQTT, o Repositório de dados dos clientes e o Repositório de dados do sistema. Ficam para incrementos futuros os módulos a cinzento: Alertas (Épico #3) e Integração com parceiros e o respetivo Repositório de dados dos parceiros. Enquanto não existir o módulo de Alertas, a classificação «Com alerta» não tem alertas ativos para ler e uma máquina com dados recentes aparece como Online.
+Entram no 1.º incremento a Aplicação Web, a API de serviços, a Gestão de máquinas e estado, a Gestão de stock e validades, a Integração com sensores IoT, o Broker MQTT, o Repositório de dados dos clientes e o Repositório de dados do sistema. Ficam para incrementos futuros os módulos a cinzento: Alertas (Épico #3) e Integração com parceiros e o respetivo Repositório de dados dos parceiros. No 2.º incremento entra também o módulo de Alertas (épico #3: UC-05.S1, UC-05.S2 e UC-06.S1): compara cada leitura recebida com os parâmetros de alerta da máquina, cria os alertas e regista o seu tratamento, e a classificação «Com alerta» passa a ler os alertas ativos (ADR-004).
 
 ## Integração de sistemas e dispositivos
 
@@ -195,6 +195,7 @@ A interface de serviços é uma API REST em JSON que separa a Aplicação Web da
 | machines              | POST /api/machines                                                                | Registar uma máquina, associar o sensor e criar o gémeo digital. 201 em caso de sucesso; 502 «Falha de ligação ao sensor» sem ligação. |
 | machines              | GET /api/machines                                                                 | Listar as máquinas com estado, hora da última atualização e coordenadas (latitude, longitude) para o mapa e a lista de contingência; filtro opcional ?estado=online\|alerta\|offline. |
 | machines              | GET /api/machines/{id}                                                            | Estado de uma máquina: classificação, temperatura, dados operacionais e hora da última leitura.                                                                                 |
+| alerts                | GET /api/alerts                                                                   | Listar os alertas (máquina, prioridade, estado, motivo e leitura que os gerou), mais recentes primeiro; usado para notificar o gestor na plataforma. |
 | stock                 | GET /api/machines/{id}/stock                                                      | Stock por produto (unidades, capacidade, mínimo, estado) com os lotes (validade e dias restantes).                                                                              |
 | stock                 | GET /api/machines/{id}/stock?filtro=stock-baixo\|perto-validade\|expirado&q=leite | Filtrar por estado e pesquisar por nome do produto; os dois combinam-se. Com a máquina Offline devolve o último stock conhecido e a hora da última atualização.                 |
 
@@ -211,3 +212,4 @@ A interface de serviços é uma API REST em JSON que separa a Aplicação Web da
 | UC-03.S1                                | GET /api/machines/{id}/stock              | Aplicação Web; API de serviços; Gestão de stock e validades; Repositório de dados do sistema                  |
 | UC-03.S2                                | GET /api/machines/{id}/stock?filtro=&q=   | Aplicação Web; API de serviços; Gestão de stock e validades; Repositório de dados do sistema                  |
 | UC-04.S1                                | GET /api/machines; GET /api/machines?estado= | Aplicação Web (mapa da rede, Leaflet + OpenStreetMap, ADR-007); API de serviços; Gestão de máquinas e estado; Repositório de dados do sistema |
+| UC-05.S1                                | GET /api/alerts (leituras via MQTT, ADR-005) | Aplicação Web (notificação); API de serviços; Alertas; Integração com sensores IoT; Gestão de máquinas e estado; Repositório de dados do sistema |

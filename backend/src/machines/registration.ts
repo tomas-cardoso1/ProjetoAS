@@ -58,6 +58,7 @@ export class MachineRegistrationService {
     private readonly customers: CustomerRepository,
     private readonly machines: MachineRepository,
     private readonly sensors: SensorIntegration,
+    private readonly onReadingSaved?: (sensorId: string, reading: SensorReading) => Promise<void>,
   ) {}
 
   async register(input: MachineRegistrationInput): Promise<MachineRegistrationResult> {
@@ -65,9 +66,11 @@ export class MachineRegistrationService {
       throw new ClientNotFoundError();
     }
 
-    const association = await this.sensors.associate(input.sensorId, (reading) =>
-      this.machines.saveReading(input.sensorId, reading),
-    );
+    const association = await this.sensors.associate(input.sensorId, async (reading) => {
+      await this.machines.saveReading(input.sensorId, reading);
+      // UC-05.S1: cada leitura guardada é comparada com os parâmetros de alerta.
+      await this.onReadingSaved?.(input.sensorId, reading);
+    });
 
     try {
       const machine = await this.machines.create(input);

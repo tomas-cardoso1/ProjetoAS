@@ -96,7 +96,8 @@ export class SensorSimulator {
     for (const sensorId of this.sensorIds) {
       const reading = {
         timestamp: new Date().toISOString(),
-        temperatura: 6.5,
+        // Para demonstrar um alerta (UC-05): SIMULATOR_TEMPERATURA=9.5 npm run simulador
+        temperatura: Number(process.env.SIMULATOR_TEMPERATURA ?? 6.5),
         estadoOperacional: 'normal',
         produtos: [],
         lotes: [],

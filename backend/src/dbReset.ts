@@ -154,9 +154,9 @@ async function seedAveiroNetwork(
     );
     if (machine.state === 'alerta') {
       await client.query(
-        `INSERT INTO machine_alerts (machine_id, priority, state, description)
-         VALUES ($1, 'Alta', 'Por tratar', 'Temperatura acima do limite máximo (8 °C)')`,
-        [id],
+        `INSERT INTO machine_alerts (machine_id, alert_type, priority, state, description, reading_value, reading_timestamp)
+         VALUES ($1, 'temperatura', 'Alta', 'Por tratar', 'Temperatura de 11.5 °C acima do máximo de 8 °C', 11.5, $2)`,
+        [id, new Date(seededAt - minutesAgo * 60 * 1000)],
       );
     }
   }

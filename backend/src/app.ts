@@ -3,6 +3,8 @@ import { pool } from './db';
 import { createMachineRegistrationService } from './machines/createRegistrationService';
 import { createMachineStatusService } from './machines/createMachineStatusService';
 import { createStockService } from './stock/createStockService';
+import { createAlertService } from './alerts/createAlertService';
+import type { AlertService } from './alerts/alerts';
 import {
   ClientNotFoundError,
   MachineRegistrationService,
@@ -16,6 +18,7 @@ export function buildApp(
   registrationService: MachineRegistrationService = createMachineRegistrationService(),
   machineStatusService: MachineStatusService = createMachineStatusService(),
   stockService: StockService = createStockService(),
+  alertService: AlertService = createAlertService(),
 ) {
   const app = Fastify();
 
@@ -109,6 +112,9 @@ export function buildApp(
       return stock;
     },
   );
+
+  // UC-05.S1: alertas para notificação do gestor na plataforma.
+  app.get('/api/alerts', async () => alertService.list());
 
   return app;
 }
