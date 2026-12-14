@@ -2,6 +2,7 @@
 import { NetworkMap } from './NetworkMap';
 import { AlertNotifications } from './AlertNotifications';
 import { AlertsPanel } from './AlertsPanel';
+import { AlertParametersPanel } from './AlertParametersPanel';
 
 import type { FormEvent } from 'react';
 
@@ -470,6 +471,7 @@ function App() {
         )}
       </section>
 
+      <AlertParametersPanel machines={machines} />
       <section aria-labelledby="registration-heading">
         <h2 id="registration-heading">Registar máquina</h2>
         <form data-testid="registration-form" onSubmit={(event) => void submitRegistration(event)}>

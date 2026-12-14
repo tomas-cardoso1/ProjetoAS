@@ -80,3 +80,15 @@ CREATE TABLE IF NOT EXISTS sensor_reading_errors (
   reason TEXT NOT NULL,
   received_at TIMESTAMPTZ NOT NULL DEFAULT now()
 );
+
+-- UC-06.S1: parâmetros de alerta por máquina; sem linha, valem os valores por defeito
+-- (temperatura 2 °C a 8 °C, stock mínimo de cada produto, 7 dias para «Perto da validade»).
+CREATE TABLE IF NOT EXISTS machine_alert_parameters (
+  machine_id UUID PRIMARY KEY REFERENCES machines(id) ON DELETE CASCADE,
+  temperature_min DOUBLE PRECISION NOT NULL,
+  temperature_max DOUBLE PRECISION NOT NULL,
+  stock_minimum INTEGER CHECK (stock_minimum >= 0),
+  near_expiry_days INTEGER NOT NULL CHECK (near_expiry_days BETWEEN 1 AND 90),
+  updated_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+  CHECK (temperature_min < temperature_max)
+);

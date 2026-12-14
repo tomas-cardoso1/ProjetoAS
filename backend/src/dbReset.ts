@@ -10,7 +10,7 @@ async function resetDatabase(): Promise<void> {
     await client.query('BEGIN');
     await client.query(schema);
     await client.query(
-      'TRUNCATE TABLE sensor_reading_errors, machine_alert_history, machine_alerts, machine_readings, digital_twins, sensor_associations, machines, customers RESTART IDENTITY CASCADE',
+      'TRUNCATE TABLE machine_alert_parameters, sensor_reading_errors, machine_alert_history, machine_alerts, machine_readings, digital_twins, sensor_associations, machines, customers RESTART IDENTITY CASCADE',
     );
     await client.query('INSERT INTO customers (id, name) VALUES ($1, $2)', [
       'cliente-ct-01',

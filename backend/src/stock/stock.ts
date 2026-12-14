@@ -35,6 +35,10 @@ export interface MachineStockRecord {
   ultimaAtualizacao: Date | null;
   produtos: unknown[];
   lotes: unknown[];
+  /** UC-06.S1: stock mínimo configurado para a máquina (null = o de cada produto). */
+  stockMinimoMaquina?: number | null;
+  /** UC-06.S1: dias para «Perto da validade» configurados para a máquina. */
+  diasValidade?: number | null;
 }
 
 export interface MachineStock {
@@ -90,7 +94,10 @@ export class StockService {
     const record = await this.repository.findByMachineId(id);
     if (!record) return null;
 
-    const products = record.produtos.map(parseProduct);
+    const products = record.produtos.map(parseProduct).map((product) =>
+      record.stockMinimoMaquina != null ? { ...product, stockMinimo: record.stockMinimoMaquina } : product,
+    );
+    const nearExpiryDays = record.diasValidade ?? DEFAULT_NEAR_EXPIRY_DAYS;
     const lots = record.lotes.map(parseLot);
     const now = this.clock();
 
@@ -105,7 +112,7 @@ export class StockService {
             return {
               ...lot,
               diasRestantes,
-              estado: calculateLotExpiryState(diasRestantes),
+              estado: calculateLotExpiryState(diasRestantes, nearExpiryDays),
               avisoRemocaoObrigatoria:
                 diasRestantes < 0 ? 'Remoção obrigatória' : null,
             };

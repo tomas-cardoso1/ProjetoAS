@@ -538,3 +538,30 @@ code {
   gap: 0.5rem;
   max-width: 32rem;
 }
+
+/* UC-06.S1: parâmetros de alerta */
+.alert-parameters-section {
+  margin-bottom: 2rem;
+  text-align: left;
+}
+
+.alert-parameters-form {
+  display: grid;
+  gap: 0.5rem;
+  max-width: 28rem;
+  margin-top: 0.75rem;
+}
+
+.alert-parameters-form label {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.field-invalid {
+  border: 2px solid #b42318;
+}
+
+.success {
+  color: #14532d;
+}

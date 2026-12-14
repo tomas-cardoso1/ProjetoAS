@@ -70,8 +70,26 @@ export class PostgresAlertRepository implements AlertRepository {
     return (result.rowCount ?? 0) > 0;
   }
 
-  async temperatureLimits(_sensorId: string): Promise<TemperatureLimits> {
-    return DEFAULT_TEMPERATURE_LIMITS;
+  async temperatureLimits(sensorId: string): Promise<TemperatureLimits> {
+    const result = await this.pool.query<TemperatureLimits>(
+      `SELECT p.temperature_min AS minima, p.temperature_max AS maxima
+       FROM sensor_associations AS s
+       JOIN machine_alert_parameters AS p ON p.machine_id = s.machine_id
+       WHERE s.sensor_id = $1`,
+      [sensorId],
+    );
+    return result.rows[0] ?? DEFAULT_TEMPERATURE_LIMITS;
+  }
+
+  async stockMinimum(sensorId: string): Promise<number | null> {
+    const result = await this.pool.query<{ stockMinimo: number | null }>(
+      `SELECT p.stock_minimum AS "stockMinimo"
+       FROM sensor_associations AS s
+       JOIN machine_alert_parameters AS p ON p.machine_id = s.machine_id
+       WHERE s.sensor_id = $1`,
+      [sensorId],
+    );
+    return result.rows[0]?.stockMinimo ?? null;
   }
 
   async list(filter: AlertFilter = {}): Promise<Alert[]> {

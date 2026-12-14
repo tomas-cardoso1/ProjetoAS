@@ -116,7 +116,7 @@ O 1.º incremento (v0.1) entrega o épico #1. O 2.º incremento (v0.2) entrega o
 | UC-04.S1 | UC-04 | Fluxo básico + E1 | Visualização da localização e do estado de todas as máquinas da rede no mapa, com lista de contingência quando o mapa está indisponível | Implemented | 2 |
 | UC-05.S1 | UC-05 | Fluxo básico (passos 1 a 4) | Deteção de uma condição anormal, criação do alerta e notificação do gestor (BR-06, BR-07) | Implemented | 3 |
 | UC-05.S2 | UC-05 | FB + A1 + A2 + E1 + E2 | Consulta, filtragem e tratamento de alertas, com registo da ação tomada e do histórico (BR-07, BR-08) | Implemented | 3 |
-| UC-06.S1 | UC-06 | Fluxo básico + E1 | Configuração e validação dos parâmetros que determinam a emissão de alertas | Prepared | 3 |
+| UC-06.S1 | UC-06 | Fluxo básico + E1 | Configuração e validação dos parâmetros que determinam a emissão de alertas | Implemented | 3 |
 
 ## 3.6 Casos de teste (critérios de aceitação)
 
@@ -149,7 +149,7 @@ O 1.º incremento (v0.1) entrega o épico #1. O 2.º incremento (v0.2) entrega o
 | UC-04 | UC-04.S1 | CT-04.1, CT-04.2 | BR-02, RNF-02, RNF-06 | uc-04-s1-mapa-rede | Implemented |
 | UC-05 | UC-05.S1 | CT-05.1 | BR-06, BR-07, RNF-01 | uc-05-s1-detetar-alerta | Implemented |
 | UC-05 | UC-05.S2 | CT-05.2, CT-05.3, CT-05.4, CT-05.5 | BR-07, BR-08, RNF-06 | uc-05-s2-tratar-alertas | Implemented |
-| UC-06 | UC-06.S1 | CT-06.1, CT-06.2 | BR-04, BR-06 | uc-06-s1-parametros-alerta | Prepared |
+| UC-06 | UC-06.S1 | CT-06.1, CT-06.2 | BR-04, BR-05, BR-06 | uc-06-s1-parametros-alerta | Implemented |
 
 ## 4.1 Regras do negócio
 
