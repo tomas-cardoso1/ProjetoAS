@@ -371,3 +371,81 @@ code {
     padding: 18px;
   }
 }
+
+/* UC-04.S1 Mapa da rede */
+.network-section {
+  margin-bottom: 2rem;
+}
+
+.network-map {
+  height: 420px;
+  width: 100%;
+  border-radius: 8px;
+  border: 1px solid #c9ced6;
+}
+
+.map-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+  list-style: none;
+  padding: 0;
+  margin: 0 0 0.75rem;
+}
+
+.map-legend-dot {
+  display: inline-block;
+  width: 0.85rem;
+  height: 0.85rem;
+  border-radius: 50%;
+  border: 1px solid #1f2937;
+  margin-right: 0.35rem;
+  vertical-align: middle;
+}
+
+.map-summary {
+  margin-top: 0.75rem;
+  padding: 0.75rem 1rem;
+  border: 1px solid #c9ced6;
+  border-radius: 8px;
+  text-align: left;
+}
+
+.map-unavailable {
+  font-weight: 600;
+  color: #8a4b00;
+}
+
+.machine-list {
+  list-style: none;
+  padding: 0;
+  text-align: left;
+}
+
+.machine-list button {
+  width: 100%;
+  text-align: left;
+  background: none;
+  border: 0;
+  border-bottom: 1px solid #e3e6ea;
+  padding: 0.5rem 0;
+  cursor: pointer;
+  color: inherit;
+  font: inherit;
+}
+
+.machine-list-state {
+  font-weight: 700;
+}
+
+.machine-list-state--online {
+  color: #1f7a33;
+}
+
+.machine-list-state--alerta {
+  color: #8a6d00;
+}
+
+.machine-list-state--offline {
+  color: #5b6068;
+}

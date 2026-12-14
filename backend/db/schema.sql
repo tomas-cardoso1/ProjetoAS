@@ -35,3 +35,22 @@ CREATE TABLE IF NOT EXISTS machine_readings (
 
 CREATE INDEX IF NOT EXISTS machine_readings_machine_timestamp_idx
   ON machine_readings (machine_id, source_timestamp DESC);
+
+-- UC-04.S1: localização da máquina no mapa da rede (coordenadas WGS84).
+ALTER TABLE machines ADD COLUMN IF NOT EXISTS latitude DOUBLE PRECISION;
+ALTER TABLE machines ADD COLUMN IF NOT EXISTS longitude DOUBLE PRECISION;
+
+-- Alertas ativos usados no cálculo do estado «Com alerta» (BR-02, ADR-004).
+-- A criação e o tratamento de alertas pertencem ao módulo de Alertas (épico #3, UC-05);
+-- neste incremento a tabela só é lida, e os alertas de teste vêm do seed.
+CREATE TABLE IF NOT EXISTS machine_alerts (
+  id BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+  machine_id UUID NOT NULL REFERENCES machines(id) ON DELETE CASCADE,
+  priority TEXT NOT NULL CHECK (priority IN ('Alta', 'Média', 'Baixa')),
+  state TEXT NOT NULL CHECK (state IN ('Por tratar', 'Em análise', 'Tratado')),
+  description TEXT NOT NULL,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+
+CREATE INDEX IF NOT EXISTS machine_alerts_active_idx
+  ON machine_alerts (machine_id) WHERE state <> 'Tratado';

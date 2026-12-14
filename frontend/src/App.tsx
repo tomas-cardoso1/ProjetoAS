@@ -1,4 +1,5 @@
-﻿import { useEffect, useState } from 'react';
+﻿import { useCallback, useEffect, useState } from 'react';
+import { NetworkMap } from './NetworkMap';
 
 import type { FormEvent } from 'react';
 
@@ -17,6 +18,8 @@ interface MachineSummary {
   modelo: string;
   estado: 'online' | 'alerta' | 'offline';
   ultimaAtualizacao: string | null;
+  latitude: number | null;
+  longitude: number | null;
 }
 
 interface MachineDetails extends MachineSummary {
@@ -228,6 +231,10 @@ function App() {
     };
   }, [selectedMachineId, stockFilter, stockQuery]);
 
+  const openMachineStatus = useCallback(() => {
+    document.getElementById('machine-status-heading')?.scrollIntoView({ behavior: 'smooth' });
+  }, []);
+
   async function submitRegistration(event: FormEvent<HTMLFormElement>): Promise<void> {
     event.preventDefault();
     setSubmitting(true);
@@ -267,6 +274,12 @@ function App() {
     <main className="app-shell">
       <h1>God’s Eye</h1>
       <p data-testid="estado-api">{estado}</p>
+      <NetworkMap
+        machines={machines}
+        selectedMachineId={selectedMachineId}
+        onSelectMachine={setSelectedMachineId}
+        onOpenMachineStatus={openMachineStatus}
+      />
       <section className="machine-section" aria-labelledby="machine-status-heading">
         <h2 id="machine-status-heading">Estado das máquinas</h2>
         <label htmlFor="machine-selector">Máquina</label>

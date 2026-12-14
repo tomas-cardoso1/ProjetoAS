@@ -1,7 +1,7 @@
 openapi: 3.0.3
 info:
-  title: God's Eye — API de serviços (1.º incremento)
-  version: 0.1.0
+  title: God's Eye — API de serviços (1.º e 2.º incrementos)
+  version: 0.2.0
   description: Contrato proposto no E5 Desenho (secção 3). Os pedidos de utilizadores exigem autenticação (RNF-07).
 paths:
   /api/machines:
@@ -17,11 +17,17 @@ paths:
         '400': { description: clienteId não existe no repositório de dados dos clientes }
         '502': { description: "Falha de ligação ao sensor; nada é guardado (CT-01.2)" }
     get:
-      summary: Listar máquinas com estado (UC-02.S1)
+      summary: Listar máquinas com estado e localização (UC-02.S1, UC-04.S1 mapa e lista de contingência)
       parameters:
         - { name: estado, in: query, schema: { type: string, enum: [online, alerta, offline] } }
       responses:
-        '200': { description: Lista de máquinas com estado e hora da última atualização }
+        '200':
+          description: Lista de máquinas com estado, hora da última atualização e coordenadas
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/MachineSummary' }
   /api/machines/{id}:
     get:
       summary: Estado de uma máquina (UC-02.S1)
@@ -52,6 +58,17 @@ paths:
         '503': { description: Base de dados indisponível }
 components:
   schemas:
+    MachineSummary:
+      type: object
+      required: [id, localizacao, modelo, estado, ultimaAtualizacao, latitude, longitude]
+      properties:
+        id: { type: string, format: uuid }
+        localizacao: { type: string }
+        modelo: { type: string }
+        estado: { type: string, enum: [online, alerta, offline], description: "BR-02; Offline após mais de 15 minutos sem dados (BR-03, ADR-004)" }
+        ultimaAtualizacao: { type: string, format: date-time, nullable: true }
+        latitude: { type: number, nullable: true, description: "Coordenada WGS84 da máquina (UC-04.S1); null se ainda não estiver georreferenciada" }
+        longitude: { type: number, nullable: true }
     MachineInput:
       type: object
       required: [sensorId, localizacao, modelo, clienteId]
