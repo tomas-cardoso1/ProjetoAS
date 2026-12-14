@@ -1,0 +1,63 @@
+name: CI
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+
+jobs:
+  verificacao:
+    name: Compilação, testes Playwright e OpenSpec
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      CI: 'true'
+      OPENSPEC_TELEMETRY: '0'
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: |
+            backend/package-lock.json
+            frontend/package-lock.json
+
+      - name: Base de dados (PostgreSQL) e broker MQTT (Mosquitto)
+        run: |
+          docker compose up -d
+          for i in $(seq 1 30); do
+            docker compose exec -T db pg_isready -U godseye && break
+            sleep 2
+          done
+
+      - name: Instalar dependências
+        run: |
+          npm ci --prefix backend
+          npm ci --prefix frontend
+
+      - name: Compilação (backend e frontend)
+        run: |
+          npm run build --prefix backend
+          npm run build --prefix frontend
+
+      - name: Validar specs OpenSpec
+        run: npx -y @fission-ai/openspec@1.17.0 validate --all --strict
+
+      - name: Instalar navegador do Playwright
+        working-directory: frontend
+        run: npx playwright install --with-deps chromium
+
+      - name: Testes Playwright (API e ponta a ponta, 1.º e 2.º incrementos)
+        working-directory: frontend
+        run: npx playwright test
+
+      - name: Guardar relatório do Playwright
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-report
+          path: frontend/playwright-report/
+          retention-days: 30
