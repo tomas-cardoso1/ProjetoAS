@@ -23,6 +23,9 @@ export interface MachineStatusRecord {
   produtos: unknown[];
   lotes: unknown[];
   ultimaAtualizacao: Date | null;
+  latitude?: number | null;
+  longitude?: number | null;
+  alertaAtivo?: boolean;
 }
 
 export interface MachineSummary {
@@ -31,6 +34,8 @@ export interface MachineSummary {
   modelo: string;
   estado: MachineState;
   ultimaAtualizacao: string | null;
+  latitude: number | null;
+  longitude: number | null;
 }
 
 export interface MachineDetails extends MachineSummary {
@@ -68,7 +73,7 @@ export class MachineStatusService {
     if (!machine) return null;
 
     const now = this.clock();
-    const state = calculateMachineState(machine.ultimaAtualizacao, now);
+    const state = calculateMachineState(machine.ultimaAtualizacao, now, machine.alertaAtivo ?? false);
     return {
       ...this.toSummary(machine, now, state),
       temperatura: machine.temperatura,
@@ -82,7 +87,7 @@ export class MachineStatusService {
   private toSummary(
     machine: MachineStatusRecord,
     now: Date,
-    state = calculateMachineState(machine.ultimaAtualizacao, now),
+    state = calculateMachineState(machine.ultimaAtualizacao, now, machine.alertaAtivo ?? false),
   ): MachineSummary {
     return {
       id: machine.id,
@@ -90,6 +95,8 @@ export class MachineStatusService {
       modelo: machine.modelo,
       estado: state,
       ultimaAtualizacao: machine.ultimaAtualizacao?.toISOString() ?? null,
+      latitude: machine.latitude ?? null,
+      longitude: machine.longitude ?? null,
     };
   }
 }

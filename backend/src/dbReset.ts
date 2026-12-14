@@ -10,7 +10,7 @@ async function resetDatabase(): Promise<void> {
     await client.query('BEGIN');
     await client.query(schema);
     await client.query(
-      'TRUNCATE TABLE machine_readings, digital_twins, sensor_associations, machines, customers RESTART IDENTITY CASCADE',
+      'TRUNCATE TABLE machine_alerts, machine_readings, digital_twins, sensor_associations, machines, customers RESTART IDENTITY CASCADE',
     );
     await client.query('INSERT INTO customers (id, name) VALUES ($1, $2)', [
       'cliente-ct-01',
@@ -47,8 +47,8 @@ async function resetDatabase(): Promise<void> {
     ];
 
     await client.query(
-      `INSERT INTO machines (id, customer_id, location, model)
-       VALUES ($1, $2, $3, $4), ($5, $2, $6, $7)`,
+      `INSERT INTO machines (id, customer_id, location, model, latitude, longitude)
+       VALUES ($1, $2, $3, $4, 40.6431, -8.6407), ($5, $2, $6, $7, 40.6305, -8.6581)`,
       [
         onlineMachineId,
         'cliente-ct-01',
@@ -88,6 +88,7 @@ async function resetDatabase(): Promise<void> {
         '[]',
       ],
     );
+    await seedAveiroNetwork(client, seededAt);
     await client.query('COMMIT');
     console.log('Esquema aplicado e dados de teste repostos.');
   } catch (error) {
@@ -96,6 +97,68 @@ async function resetDatabase(): Promise<void> {
   } finally {
     client.release();
     await pool.end();
+  }
+}
+
+// UC-04.S1 / CT-04.1: rede de 20 máquinas ativas em Aveiro (as 2 máquinas acima + 18 abaixo):
+// 13 Online, 4 Com alerta e 3 Offline.
+const aveiroMachines: Array<{
+  suffix: string;
+  location: string;
+  latitude: number;
+  longitude: number;
+  state: 'online' | 'alerta' | 'offline';
+}> = [
+  { suffix: '401', location: 'Universidade de Aveiro — Reitoria', latitude: 40.6309, longitude: -8.6576, state: 'online' },
+  { suffix: '402', location: 'Universidade de Aveiro — Biblioteca', latitude: 40.6311, longitude: -8.6595, state: 'online' },
+  { suffix: '403', location: 'Universidade de Aveiro — Cantina de Santiago', latitude: 40.6290, longitude: -8.6560, state: 'alerta' },
+  { suffix: '404', location: 'Estação de Aveiro', latitude: 40.6436, longitude: -8.6390, state: 'online' },
+  { suffix: '405', location: 'Fórum Aveiro', latitude: 40.6413, longitude: -8.6520, state: 'online' },
+  { suffix: '406', location: 'Centro Hospitalar do Baixo Vouga', latitude: 40.6342, longitude: -8.6555, state: 'alerta' },
+  { suffix: '407', location: 'Glicínias Plaza', latitude: 40.6268, longitude: -8.6448, state: 'online' },
+  { suffix: '408', location: 'Mercado Manuel Firmino', latitude: 40.6400, longitude: -8.6510, state: 'online' },
+  { suffix: '409', location: 'Câmara Municipal de Aveiro', latitude: 40.6418, longitude: -8.6539, state: 'online' },
+  { suffix: '410', location: 'Escola Secundária José Estêvão', latitude: 40.6380, longitude: -8.6470, state: 'offline' },
+  { suffix: '411', location: 'Biblioteca Municipal de Aveiro', latitude: 40.6395, longitude: -8.6490, state: 'online' },
+  { suffix: '412', location: 'Piscina Municipal de Aveiro', latitude: 40.6352, longitude: -8.6420, state: 'alerta' },
+  { suffix: '413', location: 'Parque de Exposições de Aveiro', latitude: 40.6481, longitude: -8.6305, state: 'online' },
+  { suffix: '414', location: 'Centro de Congressos de Aveiro', latitude: 40.6447, longitude: -8.6452, state: 'online' },
+  { suffix: '415', location: 'Estádio Municipal de Aveiro', latitude: 40.6098, longitude: -8.6201, state: 'offline' },
+  { suffix: '416', location: 'Esgueira — Centro de Saúde', latitude: 40.6510, longitude: -8.6340, state: 'online' },
+  { suffix: '417', location: 'Cacia — Junta de Freguesia', latitude: 40.6880, longitude: -8.5950, state: 'alerta' },
+  { suffix: '418', location: 'Rossio de Aveiro', latitude: 40.6440, longitude: -8.6560, state: 'online' },
+];
+
+async function seedAveiroNetwork(
+  client: { query(text: string, values?: unknown[]): Promise<unknown> },
+  seededAt: number,
+): Promise<void> {
+  for (const machine of aveiroMachines) {
+    const id = `00000000-0000-4000-8000-000000000${machine.suffix}`;
+    const minutesAgo = machine.state === 'offline' ? 45 : 1;
+    await client.query(
+      `INSERT INTO machines (id, customer_id, location, model, latitude, longitude)
+       VALUES ($1, 'cliente-ct-01', $2, 'DPV-Smart 500', $3, $4)`,
+      [id, machine.location, machine.latitude, machine.longitude],
+    );
+    await client.query('INSERT INTO sensor_associations (sensor_id, machine_id) VALUES ($1, $2)', [
+      `sensor-aveiro-${machine.suffix}`,
+      id,
+    ]);
+    await client.query('INSERT INTO digital_twins (machine_id) VALUES ($1)', [id]);
+    await client.query(
+      `INSERT INTO machine_readings
+         (machine_id, source_timestamp, temperature, operational_status, products, lots)
+       VALUES ($1, $2, $3, 'normal', '[]'::jsonb, '[]'::jsonb)`,
+      [id, new Date(seededAt - minutesAgo * 60 * 1000), machine.state === 'alerta' ? 11.5 : 5.8],
+    );
+    if (machine.state === 'alerta') {
+      await client.query(
+        `INSERT INTO machine_alerts (machine_id, priority, state, description)
+         VALUES ($1, 'Alta', 'Por tratar', 'Temperatura acima do limite máximo (8 °C)')`,
+        [id],
+      );
+    }
   }
 }
 

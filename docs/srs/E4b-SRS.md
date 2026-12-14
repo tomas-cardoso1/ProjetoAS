@@ -68,7 +68,7 @@ Esta é a cópia em Markdown da SRS usada pelo agente de IA (OpenSpec). Contém 
   5. O gestor abre o estado completo da máquina (UC-02).
 - **Fluxos alternativos:** A1 Pesquisar por morada ou máquina. A2 Filtrar por estado.
 - **Fluxos de exceção:** E1 Mapa indisponível (o sistema mostra a lista de máquinas).
-- **BR:** BR-02, BR-03. **RNF:** RNF-02, RNF-06. **Slices:** UC-04.S1.
+- **BR:** BR-02, BR-03. **RNF:** RNF-02, RNF-06. **Slices:** UC-04.S1 (FB + E1).
 
 ## 3.5 Slices dos casos de utilização
 
@@ -78,7 +78,7 @@ Esta é a cópia em Markdown da SRS usada pelo agente de IA (OpenSpec). Contém 
 | UC-02.S1 | UC-02 | Fluxo básico | Consulta do estado operacional da máquina e apresentação dos dados recebidos | Implemented | 1 |
 | UC-03.S1 | UC-03 | Fluxo básico | Consulta do stock por produto, quantidades e lotes existentes na máquina | Implemented | 1 |
 | UC-03.S2 | UC-03 | FB + A1 + A2 + E1 | Consulta filtrada e pesquisa de produtos, incluindo o último stock conhecido quando a máquina está offline (BR-03) | Implemented | 1 |
-| UC-04.S1 | UC-04 | Fluxo básico | Visualização da localização e do estado de todas as máquinas da rede no mapa | Identified | 2 |
+| UC-04.S1 | UC-04 | Fluxo básico + E1 | Visualização da localização e do estado de todas as máquinas da rede no mapa, com lista de contingência quando o mapa está indisponível | Implemented | 2 |
 
 ## 3.6 Casos de teste (critérios de aceitação)
 
@@ -101,7 +101,7 @@ Esta é a cópia em Markdown da SRS usada pelo agente de IA (OpenSpec). Contém 
 | UC-02 | UC-02.S1 | CT-02.1, CT-02.2 | BR-02, BR-03, RNF-01, RNF-06 | uc-02-s1-consultar-estado (arquivada) | Implemented |
 | UC-03 | UC-03.S1 | CT-03.1 | BR-04, RNF-02 | uc-03-s1-consultar-stock (arquivada) | Implemented |
 | UC-03 | UC-03.S2 | CT-03.2 | BR-05 | uc-03-s2-filtrar-stock (arquivada) | Implemented |
-| UC-04 | UC-04.S1 | CT-04.1, CT-04.2 | BR-02, RNF-02, RNF-06 | — | Identified |
+| UC-04 | UC-04.S1 | CT-04.1, CT-04.2 | BR-02, RNF-02, RNF-06 | uc-04-s1-mapa-rede | Implemented |
 
 ## 4.1 Regras do negócio
 

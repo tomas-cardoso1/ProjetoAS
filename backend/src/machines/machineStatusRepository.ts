@@ -10,6 +10,9 @@ interface MachineStatusRow {
   produtos: unknown[] | null;
   lotes: unknown[] | null;
   ultimaAtualizacao: Date | null;
+  latitude: number | null;
+  longitude: number | null;
+  alertaAtivo: boolean;
 }
 
 export class PostgresMachineStatusRepository implements MachineStatusRepository {
@@ -44,7 +47,13 @@ const machineStatusSelect = `
          r.operational_status AS "estadoOperacional",
          r.products AS produtos,
          r.lots AS lotes,
-         r.source_timestamp AS "ultimaAtualizacao"
+         r.source_timestamp AS "ultimaAtualizacao",
+         m.latitude,
+         m.longitude,
+         EXISTS (
+           SELECT 1 FROM machine_alerts AS a
+           WHERE a.machine_id = m.id AND a.state <> 'Tratado'
+         ) AS "alertaAtivo"
   FROM machines AS m
   LEFT JOIN LATERAL (
     SELECT source_timestamp, temperature, operational_status, products, lots
