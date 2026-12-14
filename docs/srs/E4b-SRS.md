@@ -125,7 +125,7 @@ O 1.º incremento (v0.1) entrega o épico #1. O 2.º incremento (v0.2) entrega o
 | CT-01.1 | UC-01.S1 | Máquina de vending com ligação à Internet e sensores IoT instalados | Regista o identificador do sensor e associa a localização, modelo e cliente | A máquina é guardada e o gémeo digital começa a receber dados em tempo real (primeiros dados no máximo 1 minuto depois do registo) | BR-01, RNF-01 |
 | CT-01.2 | UC-01.S1 | Máquina de vending sem ligação à Internet e sensores IoT instalados | Tenta registar e ativar a máquina | O sistema apresenta uma mensagem de erro («Falha de ligação ao sensor») e interrompe o registo | RNF-07 |
 | CT-02.1 | UC-02.S1 | Máquina registada, online e com sensores a enviar dados em tempo real | Seleciona a máquina para consultar os dados | O sistema indica o estado «Online», a temperatura atual e os dados de funcionamento | BR-02, RNF-01 |
-| CT-02.2 | UC-02.S1 | Máquina sem transmissão de dados há mais de 15 minutos | Seleciona a máquina no mapa | O sistema indica o estado «Offline» e apresenta a data do último dado recebido | BR-03, RNF-06 |
+| CT-02.2 | UC-02.S1 | Máquina sem transmissão de dados há mais de 10 minutos (alterado pelo CR-01; antes 15 minutos) | Seleciona a máquina no mapa | O sistema indica o estado «Offline» e apresenta a data do último dado recebido | BR-03, RNF-06 |
 | CT-03.1 | UC-03.S1 | Máquina com 10 unidades de «Leite com Chocolate» registadas e lotes válidos | O gestor consulta o stock e validades da máquina | Apresenta a lista de produtos, quantidades, capacidade máxima e dias restantes para o fim da validade de cada lote | BR-04, RNF-02 |
 | CT-03.2 | UC-03.S2 | Máquina com lote de produto com data de validade expirada há 1 dia | O gestor consulta a listagem de stock por lote | O lote aparece destacado a vermelho com a etiqueta «Expirado» e aviso de remoção obrigatória | BR-05 |
 | CT-04.1 | UC-04.S1 | Rede com 20 máquinas ativas em Aveiro | Abre a vista geral do mapa de rede | O mapa renderiza todos os pontos com cores associadas ao estado (verde = «Online», amarelo = «Alerta», cinzento = «Offline») | BR-02, RNF-02 |
@@ -143,7 +143,7 @@ O 1.º incremento (v0.1) entrega o épico #1. O 2.º incremento (v0.2) entrega o
 | UC | Slice | Casos de teste | BR / RNF | Change OpenSpec | Estado do slice |
 | --- | --- | --- | --- | --- | --- |
 | UC-01 | UC-01.S1 | CT-01.1, CT-01.2 | BR-01, RNF-01, RNF-07 | uc-01-s1-registar-maquina (arquivada) | Implemented |
-| UC-02 | UC-02.S1 | CT-02.1, CT-02.2 | BR-02, BR-03, RNF-01, RNF-06 | uc-02-s1-consultar-estado (arquivada) | Implemented |
+| UC-02 | UC-02.S1 | CT-02.1, CT-02.2 | BR-02, BR-03, RNF-01, RNF-06 | uc-02-s1-consultar-estado (arquivada); cr-01-offline-10-minutos (CR-01) | Implemented |
 | UC-03 | UC-03.S1 | CT-03.1 | BR-04, RNF-02 | uc-03-s1-consultar-stock (arquivada) | Implemented |
 | UC-03 | UC-03.S2 | CT-03.2 | BR-05 | uc-03-s2-filtrar-stock (arquivada) | Implemented |
 | UC-04 | UC-04.S1 | CT-04.1, CT-04.2 | BR-02, RNF-02, RNF-06 | uc-04-s1-mapa-rede | Implemented |
@@ -157,7 +157,7 @@ O 1.º incremento (v0.1) entrega o épico #1. O 2.º incremento (v0.2) entrega o
 | --- | --- | --- |
 | BR-01 | Uma máquina só passa a ser monitorizada depois de estar registada no sistema e de ter os sensores IoT associados. | UC-01, UC-02 |
 | BR-02 | Uma máquina está sempre num de três estados: «Online» (a enviar dados), «Com alerta» (tem pelo menos um alerta ativo) ou «Offline» (sem ligação). | UC-02, UC-04, UC-14 |
-| BR-03 | Uma máquina passa a «Offline» quando está mais de 15 minutos sem enviar dados. Enquanto estiver offline, o sistema mostra os últimos dados recebidos com a hora da última atualização. | UC-02, UC-03, UC-04, UC-05 |
+| BR-03 | Uma máquina passa a «Offline» quando está mais de 10 minutos sem enviar dados (alterado pelo CR-01; antes 15 minutos). Enquanto estiver offline, o sistema mostra os últimos dados recebidos com a hora da última atualização. | UC-02, UC-03, UC-04, UC-05 |
 | BR-04 | Um produto está em «Stock baixo» quando as unidades ficam abaixo do stock mínimo definido para ele nessa máquina, e «Esgotado» quando chegam a zero. | UC-03, UC-05, UC-06 |
 | BR-05 | Um lote está «Perto da validade» quando a validade acaba dentro do número de dias definido nos parâmetros de alerta (por defeito, 7 dias) e «Expirado» quando a data já passou. Produtos expirados têm de ser retirados da máquina. | UC-03, UC-05, UC-06, UC-23 |
 | BR-06 | Cada máquina tem um intervalo de temperatura aceitável. Se a temperatura sair desse intervalo, o sistema cria um alerta de prioridade alta. | UC-02, UC-05, UC-06 |

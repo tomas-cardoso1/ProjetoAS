@@ -1,6 +1,7 @@
 export const DEFAULT_NEAR_EXPIRY_DAYS = 7;
 const MILLISECONDS_PER_DAY = 24 * 60 * 60 * 1000;
-const OFFLINE_AFTER_MILLISECONDS = 15 * 60 * 1000;
+// BR-03 (alterada pelo CR-01): Offline depois de mais de 10 minutos sem dados.
+const OFFLINE_AFTER_MILLISECONDS = 10 * 60 * 1000;
 
 export type ProductStockState = 'Disponível' | 'Stock baixo' | 'Esgotado';
 export type LotExpiryState = 'Dentro da validade' | 'Perto da validade' | 'Expirado';
