@@ -4,6 +4,7 @@ import {
   AlertService,
   AlertTreatmentError,
   DEFAULT_TEMPERATURE_LIMITS,
+  evaluateStock,
   evaluateTemperature,
   type Alert,
   type AlertHistoryEntry,
@@ -35,6 +36,9 @@ class FakeAlertRepository implements AlertRepository {
   }
   async temperatureLimits() {
     return DEFAULT_TEMPERATURE_LIMITS;
+  }
+  async stockMinimum(): Promise<number | null> {
+    return null;
   }
   async list(): Promise<Alert[]> {
     return this.alert ? [this.alert] : [];
@@ -103,5 +107,25 @@ describe('UC-05.S2 tratar alertas', () => {
   it('A2: sem leitura nova dentro dos limites a situação não está normalizada', async () => {
     const repository = new FakeAlertRepository();
     expect((await new AlertService(repository).getDetail(1))?.situacaoNormalizada).toBe(false);
+  });
+});
+
+describe('BR-04 alerta de stock baixo', () => {
+  const produtos = [
+    { produtoId: 'agua', nome: 'Água 33 cl', unidades: 4, capacidadeMaxima: 20, stockMinimo: 3 },
+    { produtoId: 'sumo', nome: 'Sumo de laranja', unidades: 6, capacidadeMaxima: 20, stockMinimo: 2 },
+  ];
+
+  it('sem stock mínimo da máquina usa o mínimo de cada produto', () => {
+    expect(evaluateStock(produtos, null)).toBeNull();
+  });
+
+  it('com stock mínimo 5 na máquina cria alerta Média com os produtos abaixo', () => {
+    expect(evaluateStock(produtos, 5)).toMatchObject({
+      tipo: 'stock',
+      prioridade: 'Média',
+      motivo: 'Stock baixo: Água 33 cl com 4 unidades (mínimo 5)',
+      valor: 4,
+    });
   });
 });

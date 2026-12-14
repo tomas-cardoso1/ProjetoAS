@@ -6,6 +6,8 @@ interface MachineStockRow {
   ultimaAtualizacao: Date | null;
   produtos: unknown;
   lotes: unknown;
+  stockMinimoMaquina: number | null;
+  diasValidade: number | null;
 }
 
 export class PostgresStockRepository implements StockRepository {
@@ -16,8 +18,11 @@ export class PostgresStockRepository implements StockRepository {
       `SELECT m.id::text AS "maquinaId",
               r.source_timestamp AS "ultimaAtualizacao",
               COALESCE(r.products, '[]'::jsonb) AS produtos,
-              COALESCE(r.lots, '[]'::jsonb) AS lotes
+              COALESCE(r.lots, '[]'::jsonb) AS lotes,
+              p.stock_minimum AS "stockMinimoMaquina",
+              p.near_expiry_days AS "diasValidade"
        FROM machines AS m
+       LEFT JOIN machine_alert_parameters AS p ON p.machine_id = m.id
        LEFT JOIN LATERAL (
          SELECT source_timestamp, products, lots
          FROM machine_readings
@@ -37,6 +42,8 @@ export class PostgresStockRepository implements StockRepository {
       ultimaAtualizacao: row.ultimaAtualizacao,
       produtos: Array.isArray(row.produtos) ? row.produtos : [],
       lotes: Array.isArray(row.lotes) ? row.lotes : [],
+      stockMinimoMaquina: row.stockMinimoMaquina,
+      diasValidade: row.diasValidade,
     };
   }
 }

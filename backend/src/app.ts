@@ -6,6 +6,8 @@ import { createStockService } from './stock/createStockService';
 import { createAlertService } from './alerts/createAlertService';
 import { AlertNotFoundError, AlertTreatmentError, type AlertFilter, type AlertService, type AlertTreatment } from './alerts/alerts';
 import { PostgresReadingErrorLog } from './iot/readingErrorLog';
+import { AlertParametersService, InvalidAlertParametersError } from './alerts/alertParameters';
+import { PostgresAlertParametersRepository } from './alerts/alertParametersRepository';
 import {
   ClientNotFoundError,
   MachineRegistrationService,
@@ -20,6 +22,7 @@ export function buildApp(
   machineStatusService: MachineStatusService = createMachineStatusService(),
   stockService: StockService = createStockService(),
   alertService: AlertService = createAlertService(),
+  alertParametersService: AlertParametersService = new AlertParametersService(new PostgresAlertParametersRepository(pool)),
 ) {
   const app = Fastify();
 
@@ -163,6 +166,30 @@ export function buildApp(
       } catch (error) {
         if (error instanceof AlertNotFoundError) return reply.code(404).send({ message: error.message });
         if (error instanceof AlertTreatmentError) return reply.code(400).send({ message: error.message });
+        throw error;
+      }
+    },
+  );
+
+  // UC-06.S1: parâmetros de alerta da máquina (passo 2) e alteração validada (passos 3 a 5, E1).
+  app.get<{ Params: { id: string } }>('/api/machines/:id/alert-parameters', async (request, reply) => {
+    const parameters = await alertParametersService.get(request.params.id);
+    if (!parameters) return reply.code(404).send({ message: 'Máquina não encontrada' });
+    return parameters;
+  });
+
+  app.put<{ Params: { id: string }; Body: Record<string, unknown> }>(
+    '/api/machines/:id/alert-parameters',
+    { schema: { body: { type: 'object' } } },
+    async (request, reply) => {
+      try {
+        const parameters = await alertParametersService.update(request.params.id, request.body);
+        if (!parameters) return reply.code(404).send({ message: 'Máquina não encontrada' });
+        return parameters;
+      } catch (error) {
+        if (error instanceof InvalidAlertParametersError) {
+          return reply.code(400).send({ message: error.message, campos: error.campos });
+        }
         throw error;
       }
     },

@@ -65,14 +65,17 @@ export interface NewAlert {
   tipo: string;
   prioridade: AlertPriority;
   motivo: string;
-  valor: number;
+  valor: number | null;
   horaLeitura: string;
 }
 
 export interface AlertRepository {
   /** Cria o alerta se a máquina do sensor não tiver já um alerta ativo do mesmo tipo. */
   createIfNoneActive(sensorId: string, alert: NewAlert): Promise<boolean>;
+  /** Intervalo de temperatura da máquina do sensor: o configurado no UC-06 ou o intervalo por defeito. */
   temperatureLimits(sensorId: string): Promise<TemperatureLimits>;
+  /** Stock mínimo configurado no UC-06 para a máquina do sensor; null = usar o mínimo de cada produto. */
+  stockMinimum(sensorId: string): Promise<number | null>;
   list(filter?: AlertFilter): Promise<Alert[]>;
   getById(id: number): Promise<Alert | null>;
   machineSensorId(machineId: string): Promise<string | null>;
@@ -111,6 +114,41 @@ export function evaluateTemperature(temperatura: number, limits: TemperatureLimi
   return null;
 }
 
+interface ProductReading {
+  nome: string;
+  unidades: number;
+  stockMinimo: number;
+}
+
+function parseProducts(produtos: unknown[]): ProductReading[] {
+  return produtos.flatMap((value) => {
+    if (!value || typeof value !== 'object') return [];
+    const product = value as Record<string, unknown>;
+    if (typeof product.nome !== 'string' || typeof product.unidades !== 'number') return [];
+    return [{
+      nome: product.nome,
+      unidades: product.unidades,
+      stockMinimo: typeof product.stockMinimo === 'number' ? product.stockMinimo : 0,
+    }];
+  });
+}
+
+/** BR-04: produtos abaixo do stock mínimo (o configurado para a máquina ou, sem ele, o de cada produto). */
+export function evaluateStock(produtos: unknown[], stockMinimoMaquina: number | null): NewAlert | null {
+  const low = parseProducts(produtos)
+    .map((product) => ({ ...product, minimo: stockMinimoMaquina ?? product.stockMinimo }))
+    .filter((product) => product.unidades < product.minimo);
+  if (low.length === 0) return null;
+  const lista = low.map((product) => `${product.nome} com ${product.unidades} unidades (mínimo ${product.minimo})`).join('; ');
+  return {
+    tipo: 'stock',
+    prioridade: 'Média',
+    motivo: `Stock baixo: ${lista}`,
+    valor: Math.min(...low.map((product) => product.unidades)),
+    horaLeitura: '',
+  };
+}
+
 export class AlertService {
   constructor(
     private readonly alerts: AlertRepository,
@@ -119,9 +157,15 @@ export class AlertService {
 
   /** UC-05 passos 2 e 3: compara a leitura com os parâmetros de alerta e cria o alerta (BR-06, BR-07). */
   async evaluateReading(sensorId: string, reading: SensorReading): Promise<void> {
-    const limits = await this.alerts.temperatureLimits(sensorId);
-    const alert = evaluateTemperature(reading.temperatura, limits);
-    if (alert) await this.alerts.createIfNoneActive(sensorId, { ...alert, horaLeitura: reading.timestamp });
+    // UC-06.S1: usa os parâmetros em vigor no momento em que a leitura chega.
+    const [limits, stockMinimo] = await Promise.all([
+      this.alerts.temperatureLimits(sensorId),
+      this.alerts.stockMinimum(sensorId),
+    ]);
+    const alerts = [evaluateTemperature(reading.temperatura, limits), evaluateStock(reading.produtos, stockMinimo)];
+    for (const alert of alerts) {
+      if (alert) await this.alerts.createIfNoneActive(sensorId, { ...alert, horaLeitura: reading.timestamp });
+    }
   }
 
   /** A1: lista os alertas, filtrados por prioridade, estado ou máquina. */

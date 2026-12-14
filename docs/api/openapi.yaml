@@ -50,6 +50,41 @@ paths:
             application/json:
               schema: { $ref: '#/components/schemas/MachineStock' }
         '404': { description: Máquina não encontrada }
+  /api/machines/{id}/alert-parameters:
+    parameters:
+      - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+    get:
+      summary: Parâmetros de alerta da máquina; sem configuração devolve os valores por defeito (UC-06.S1 passo 2)
+      responses:
+        '200':
+          description: Parâmetros em vigor
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/AlertParameters' }
+        '404': { description: Máquina não encontrada }
+    put:
+      summary: Alterar os parâmetros de alerta da máquina (UC-06.S1 passos 3 a 5, E1)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [temperaturaMinima, temperaturaMaxima, diasValidade]
+              properties:
+                temperaturaMinima: { type: number, minimum: -30, maximum: 30 }
+                temperaturaMaxima: { type: number, minimum: -30, maximum: 30, description: Tem de ser maior do que a mínima }
+                stockMinimo: { type: integer, minimum: 0, nullable: true, description: "null = o stock mínimo de cada produto" }
+                diasValidade: { type: integer, minimum: 1, maximum: 90 }
+      responses:
+        '200':
+          description: Parâmetros guardados; aplicam-se às leituras seguintes
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/AlertParameters' }
+        '400':
+          description: "«Valor de parâmetro inválido», com a lista de campos inválidos em campos"
+        '404': { description: Máquina não encontrada }
   /api/alerts:
     get:
       summary: Listar alertas, mais recentes primeiro (UC-05.S1 notificação; UC-05.S2 A1 filtros)
@@ -59,7 +94,7 @@ paths:
         - { name: maquinaId, in: query, required: false, schema: { type: string, format: uuid } }
       responses:
         '200':
-          description: Alertas com máquina, prioridade, estado, motivo e leitura que os gerou
+          description: Alertas com máquina, tipo (temperatura ou stock), prioridade, estado, motivo e leitura que os gerou
           content:
             application/json:
               schema:
@@ -140,6 +175,16 @@ components:
         valor: { type: number, nullable: true, description: Valor lido que gerou o alerta }
         horaLeitura: { type: string, format: date-time, nullable: true }
         criadoEm: { type: string, format: date-time }
+    AlertParameters:
+      type: object
+      required: [maquinaId, temperaturaMinima, temperaturaMaxima, stockMinimo, diasValidade, porDefeito]
+      properties:
+        maquinaId: { type: string, format: uuid }
+        temperaturaMinima: { type: number, description: BR-06 }
+        temperaturaMaxima: { type: number, description: BR-06 }
+        stockMinimo: { type: integer, nullable: true, description: "BR-04; null = o stock mínimo de cada produto" }
+        diasValidade: { type: integer, description: "BR-05; dias para «Perto da validade» (por defeito 7)" }
+        porDefeito: { type: boolean, description: A máquina ainda não tem parâmetros próprios }
     AlertDetail:
       allOf:
         - $ref: '#/components/schemas/Alert'
