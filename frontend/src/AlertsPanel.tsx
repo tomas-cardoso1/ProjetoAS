@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import type { AlertSummary } from './AlertNotifications';
-import { STATE_LABELS, type MachineState } from './NetworkMap';
+import { STATE_LABELS, type MachineState } from './machineStates';
 
 interface AlertHistoryEntry {
   estado: AlertSummary['estado'];

@@ -6,4 +6,8 @@ export default defineConfig({
   server: {
     proxy: { '/api': process.env.API_PROXY_TARGET ?? 'http://localhost:3000' },
   },
+  // npm run build e depois npm run preview: versão de produção, para medir com o Lighthouse.
+  preview: {
+    proxy: { '/api': process.env.API_PROXY_TARGET ?? 'http://localhost:3000' },
+  },
 })

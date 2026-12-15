@@ -1,8 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
-
-export type MachineState = 'online' | 'alerta' | 'offline';
+import { STATE_COLORS, STATE_LABELS, type MachineState } from './machineStates';
 
 export interface NetworkMachine {
   id: string;
@@ -22,19 +21,6 @@ interface NetworkMapProps {
 }
 
 type StateFilter = MachineState | '';
-
-// Cores da SRS (CT-04.1): verde = Online, amarelo = Alerta, cinzento = Offline.
-export const STATE_COLORS: Record<MachineState, string> = {
-  online: '#2e9d44',
-  alerta: '#f2c200',
-  offline: '#8a8f98',
-};
-
-export const STATE_LABELS: Record<MachineState, string> = {
-  online: 'Online',
-  alerta: 'Com alerta',
-  offline: 'Offline',
-};
 
 const AVEIRO_CENTER: L.LatLngExpression = [40.6405, -8.6538];
 const TILE_URL = 'https://tile.openstreetmap.org/{z}/{x}/{y}.png';
@@ -221,6 +207,13 @@ export function NetworkMap({ machines, selectedMachineId, onSelectMachine, onOpe
           <button type="button" data-testid="map-open-status" onClick={onOpenMachineStatus}>
             Ver estado completo
           </button>
+        </aside>
+      )}
+
+      {/* Lighthouse (CLS): o espaço do resumo fica reservado enquanto as máquinas carregam, para a página não saltar. */}
+      {!selectedMachine && !mapUnavailable && (
+        <aside className="map-summary map-summary--empty" aria-label="Resumo da máquina">
+          <p>Selecione uma máquina no mapa para ver o resumo.</p>
         </aside>
       )}
     </section>

@@ -43,6 +43,9 @@ jobs:
           npm run build --prefix backend
           npm run build --prefix frontend
 
+      - name: Análise estática (oxlint no frontend)
+        run: npm run lint --prefix frontend
+
       - name: Validar specs OpenSpec
         run: npx -y @fission-ai/openspec@1.17.0 validate --all --strict
 
@@ -53,6 +56,9 @@ jobs:
       - name: Testes Playwright (API e ponta a ponta, 1.º e 2.º incrementos)
         working-directory: frontend
         run: npx playwright test
+
+      - name: Testes unitários do backend (Vitest)
+        run: npm test --prefix backend
 
       - name: Guardar relatório do Playwright
         if: ${{ !cancelled() }}

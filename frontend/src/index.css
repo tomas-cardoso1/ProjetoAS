@@ -409,6 +409,13 @@ code {
   border: 1px solid #c9ced6;
   border-radius: 8px;
   text-align: left;
+  min-height: 150px;
+  box-sizing: border-box;
+}
+
+.map-summary--empty {
+  display: flex;
+  align-items: center;
 }
 
 .map-unavailable {
@@ -564,4 +571,40 @@ code {
 
 .success {
   color: #14532d;
+}
+
+/* Lighthouse (color-contrast): no tema escuro, as cores de estado escuras ficavam com contraste abaixo de 4,5:1. */
+@media (prefers-color-scheme: dark) {
+  .machine-card--online .machine-state-row strong,
+  .machine-list-state--online,
+  .stock-state--available,
+  .expiry-state--valid {
+    color: #4ade80;
+  }
+
+  .machine-card--offline .machine-state-row strong,
+  .stock-state--empty,
+  .expiry-state--expired {
+    color: #f87171;
+  }
+
+  .machine-list-state--alerta,
+  .stock-state--low,
+  .expiry-state--near {
+    color: #facc15;
+  }
+
+  .machine-list-state--offline {
+    color: #b4b9c2;
+  }
+
+  .stock-lot.expiry-state--expired {
+    border-color: #7f1d1d;
+    color: #fecaca;
+    background: #3b1418;
+  }
+
+  .stock-lot-removal-warning {
+    color: #fca5a5;
+  }
 }
