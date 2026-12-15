@@ -173,7 +173,7 @@ export function AlertsPanel({ machines, onOpenMachine }: AlertsPanelProps) {
               <th>Motivo</th>
               <th>Estado</th>
               <th>Criado em</th>
-              <th></th>
+              <th>Ações</th>
             </tr>
           </thead>
           <tbody>
