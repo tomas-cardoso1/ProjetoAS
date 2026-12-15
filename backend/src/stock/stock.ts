@@ -157,6 +157,20 @@ function applyStockFilter(product: StockProduct, filter?: StockFilter): StockPro
   return product;
 }
 
+/**
+ * Valida os produtos e lotes de uma leitura antes de ser guardada: uma leitura com um produto
+ * ou lote mal formado é rejeitada à entrada (como no CT-05.2), em vez de falhar depois na consulta do stock.
+ */
+export function stockReadingError(produtos: unknown[], lotes: unknown[]): string | null {
+  try {
+    produtos.forEach(parseProduct);
+    lotes.forEach(parseLot);
+    return null;
+  } catch (error) {
+    return error instanceof Error ? error.message : 'Produto ou lote inválido na leitura de stock.';
+  }
+}
+
 function parseProduct(value: unknown): StockProductReading {
   if (!isObject(value)) throw new Error('Produto inválido na leitura de stock.');
 

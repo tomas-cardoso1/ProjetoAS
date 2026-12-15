@@ -137,32 +137,23 @@ Cada leitura chega ao sistema através do broker e é guardada com a hora de ori
 
 O desenho chega ao agente pelo `openspec/config.yaml`, que injeta em cada artefacto (proposal, specs, design e tasks) o contexto de arquitetura e as regras de desenho. O excerto abaixo resume as entradas relevantes do ficheiro atual:
 
-context: \|
-Escrever todos os artefactos em português de Portugal.
-
-Projeto: God's Eye (DPVending), monitorização de máquinas de vending a partir de sensores IoT.
-
-Requisitos: SRS em assets/E4b-SRS (BR, RNF e casos de teste CT-nn.k); as specs têm origem na SRS.
-
-Atores: Administrador do sistema, Gestor de operações, Técnico de reposição e manutenção.
-
-Arquitetura: docs/design/E5-Desenho.md. Camadas: Interface, Lógica do domínio, Infraestrutura.
-
-Módulos: Aplicação Web, API de serviços, Gestão de máquinas e estado, Gestão de stock e validades,
-
-Integração com sensores IoT, Broker MQTT, Repositório de dados dos clientes e Repositório de dados do sistema;
-
-futuros: Integração com parceiros e Repositório de dados dos parceiros.
-
-Decisões: docs/adr/ (ADR-001 stack; ADR-004 estado derivado; ADR-005 broker MQTT; ADR-006 separação lógica dos repositórios).
-
-Contrato da API: docs/api/openapi.yaml. Não criar endpoints fora do contrato.
-
-Integração IoT através de MQTT (ADR-005); o simulador do 1.º incremento publica no broker.
-
-Leituras IoT não são recebidas pela API REST. Repositórios separados logicamente (ADR-006);
-
-tecnologia e localização física ainda por confirmar.
+```yaml
+context: |
+  Escrever todos os artefactos em português de Portugal.
+  Projeto: God's Eye (DPVending), monitorização de máquinas de vending a partir de sensores IoT.
+  Requisitos: SRS em docs/srs/E4b-SRS.md (cópia em Markdown do E4b; BR, RNF e casos de teste CT-nn.k); as specs têm origem na SRS.
+  Pedidos de alteração (change requests): docs/cr/CR-nn.md.
+  Atores: Administrador do sistema, Gestor de operações, Técnico de reposição e manutenção.
+  Arquitetura: docs/design/E5-Desenho.md. Camadas: Interface, Lógica do domínio, Infraestrutura.
+  Módulos: Aplicação Web, API de serviços, Gestão de máquinas e estado, Gestão de stock e validades,
+  Integração com sensores IoT, Broker MQTT, Alertas, Repositório de dados dos clientes e Repositório de dados do sistema;
+  futuros: Integração com parceiros e Repositório de dados dos parceiros.
+  Decisões: docs/adr/ (ADR-001 stack; ADR-002 estratégia de teste; ADR-004 estado derivado; ADR-005 broker MQTT; ADR-006 separação lógica dos repositórios; ADR-007 mapa da rede).
+  Contrato da API: docs/api/openapi.yaml. Não criar endpoints fora do contrato.
+  Integração IoT através de MQTT (ADR-005); o simulador do 1.º incremento publica no broker.
+  Leituras IoT não são recebidas pela API REST. Os repositórios são separados logicamente (ADR-006);
+  tecnologia e localização física ainda por confirmar.
+```
 
 rules:
 

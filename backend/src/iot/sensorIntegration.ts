@@ -5,6 +5,7 @@ import {
   type SensorIntegration,
   type SensorReading,
 } from '../machines/registration';
+import { stockReadingError } from '../stock/stock';
 
 interface ReadingHandler {
   active: boolean;
@@ -217,6 +218,8 @@ export class MqttSensorIntegration implements SensorIntegration {
     if (!Array.isArray(reading.produtos) || !Array.isArray(reading.lotes)) {
       return { error: 'Campos produtos ou lotes em falta ou inválidos' };
     }
+    const stockError = stockReadingError(reading.produtos, reading.lotes);
+    if (stockError) return { error: stockError };
 
     return {
       reading: {
@@ -232,7 +235,10 @@ export class MqttSensorIntegration implements SensorIntegration {
   private enqueue(handler: ReadingHandler, reading: SensorReading): void {
     handler.delivery = handler.delivery
       .then(() => handler.onReading(reading))
-      .catch(() => undefined);
+      .catch((error: unknown) => {
+        // A leitura não ficou guardada: registar o erro em vez de o perder em silêncio.
+        console.error('Não foi possível guardar a leitura do sensor:', error);
+      });
   }
 
   private subscribe(client: MqttClient, topic: string, qos: 0 | 1 | 2): Promise<void> {

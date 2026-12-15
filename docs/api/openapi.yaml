@@ -2,7 +2,7 @@ openapi: 3.0.3
 info:
   title: God's Eye — API de serviços (1.º e 2.º incrementos)
   version: 0.2.0
-  description: Contrato proposto no E5 Desenho (secção 3). Os pedidos de utilizadores exigem autenticação (RNF-07).
+  description: Contrato proposto no E5 Desenho (secção 3). A autenticação dos pedidos de utilizadores (RNF-07, UC-18 e UC-19) está prevista para um incremento futuro: na v0.2 a API ainda não tem autenticação.
 paths:
   /api/machines:
     post:
