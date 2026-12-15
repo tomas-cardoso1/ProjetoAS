@@ -129,11 +129,45 @@ const aveiroMachines: Array<{
   { suffix: '418', location: 'Rossio de Aveiro', latitude: 40.6440, longitude: -8.6560, state: 'online' },
 ];
 
+// Stock das 18 máquinas da rede de Aveiro, para a demonstração ter dados representativos:
+// cada máquina tem 4 produtos, com quantidades e lotes que variam de máquina para máquina
+// (alguns lotes expirados, alguns perto da validade e produtos com stock baixo ou esgotados).
+const aveiroCatalogue = [
+  { produtoId: 'agua-50', nome: 'Água 50 cl', capacidadeMaxima: 24, stockMinimo: 6 },
+  { produtoId: 'leite-com-chocolate', nome: 'Leite com Chocolate', capacidadeMaxima: 20, stockMinimo: 5 },
+  { produtoId: 'sumo-de-laranja', nome: 'Sumo de Laranja', capacidadeMaxima: 16, stockMinimo: 4 },
+  { produtoId: 'iogurte-morango', nome: 'Iogurte de Morango', capacidadeMaxima: 12, stockMinimo: 3 },
+  { produtoId: 'sandes-mista', nome: 'Sandes Mista', capacidadeMaxima: 10, stockMinimo: 3 },
+  { produtoId: 'barra-cereais', nome: 'Barra de Cereais', capacidadeMaxima: 30, stockMinimo: 8 },
+];
+const lotDayOffsets = [-2, 3, 6, 12, 25, 40, 90, -1, 18, 60];
+
+function aveiroStock(index: number, seededAt: number): { products: unknown[]; lots: unknown[] } {
+  const validityDateAfterDays = (days: number): string => {
+    const date = new Date(seededAt);
+    date.setUTCDate(date.getUTCDate() + days);
+    return date.toISOString().slice(0, 10);
+  };
+  const products = [];
+  const lots = [];
+  for (let k = 0; k < 4; k += 1) {
+    const product = aveiroCatalogue[(index + k) % aveiroCatalogue.length]!;
+    const unidades = (index * 7 + k * 5) % (product.capacidadeMaxima + 1);
+    products.push({ ...product, unidades });
+    lots.push({ produtoId: product.produtoId, validade: validityDateAfterDays(lotDayOffsets[(index + k * 3) % lotDayOffsets.length]!) });
+    if (k % 2 === 0) {
+      lots.push({ produtoId: product.produtoId, validade: validityDateAfterDays(lotDayOffsets[(index + k * 3 + 4) % lotDayOffsets.length]!) });
+    }
+  }
+  return { products, lots };
+}
+
 async function seedAveiroNetwork(
   client: { query(text: string, values?: unknown[]): Promise<unknown> },
   seededAt: number,
 ): Promise<void> {
-  for (const machine of aveiroMachines) {
+  for (const [index, machine] of aveiroMachines.entries()) {
+    const stock = aveiroStock(index, seededAt);
     const id = `00000000-0000-4000-8000-000000000${machine.suffix}`;
     const minutesAgo = machine.state === 'offline' ? 45 : 1;
     await client.query(
@@ -149,8 +183,14 @@ async function seedAveiroNetwork(
     await client.query(
       `INSERT INTO machine_readings
          (machine_id, source_timestamp, temperature, operational_status, products, lots)
-       VALUES ($1, $2, $3, 'normal', '[]'::jsonb, '[]'::jsonb)`,
-      [id, new Date(seededAt - minutesAgo * 60 * 1000), machine.state === 'alerta' ? 11.5 : 5.8],
+       VALUES ($1, $2, $3, 'normal', $4::jsonb, $5::jsonb)`,
+      [
+        id,
+        new Date(seededAt - minutesAgo * 60 * 1000),
+        machine.state === 'alerta' ? 11.5 : 5.8,
+        JSON.stringify(stock.products),
+        JSON.stringify(stock.lots),
+      ],
     );
     if (machine.state === 'alerta') {
       await client.query(
