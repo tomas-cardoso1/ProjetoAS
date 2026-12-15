@@ -62,4 +62,4 @@ Os dados de teste (`npm run db:reset`) usam a hora em que são criados: ao fim d
 - Só os testes de um caso de utilização: `npx playwright test --grep "CT-05"`
 - Specs: `npx -y @fission-ai/openspec@1.17.0 validate --all --strict`
 
-O pipeline (`.github/workflows/ci.yml`) corre a compilação, a validação das specs e todos os testes Playwright em cada pull request. O ramo `main` só aceita pull requests aprovados e com o pipeline a passar.
+O pipeline (`.github/workflows/ci.yml`) corre a compilação (TypeScript em modo estrito), a análise estática com o oxlint, a validação das specs, todos os testes Playwright e os testes unitários Vitest em cada pull request. O ramo `main` só aceita pull requests aprovados e com o pipeline a passar.

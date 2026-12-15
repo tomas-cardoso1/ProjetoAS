@@ -2,7 +2,7 @@
 |------------------|--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
 | **Grupo:**       | Luís Oliveira \[125016\], Tomás Cardoso \[125050\], Margarida Teixeira \[126011\] , Jéssica Zheng \[126541\]                                                                                                                                                                                                                                                                                                                               |
 | **Data/versão:** | 2026/12/15, v1.1                                                                                                                                                                                                                                                                                                                                                                                                                           |
-| **Sumário:**     | O God’s Eye é uma aplicação web para a DPVending monitorizar à distância as máquinas de vending (estado, stock e validades por lote) a partir de sensores IoT. Este documento define a arquitetura em camadas, as decisões estruturantes (ADR), a API REST que separa a interface da lógica do domínio e a integração com os sensores, e liga os slices do 1.º incremento (UC-01.S1, UC-02.S1, UC-03.S1 e UC-03.S2) e do 2.º incremento (UC-04.S1) a endpoints e módulos.  |
+| **Sumário:**     | O God’s Eye é uma aplicação web para a DPVending monitorizar à distância as máquinas de vending (estado, stock e validades por lote) a partir de sensores IoT. Este documento define a arquitetura em camadas, as decisões estruturantes (ADR), a API REST que separa a interface da lógica do domínio e a integração com os sensores, e liga os slices do 1.º incremento (UC-01.S1, UC-02.S1, UC-03.S1 e UC-03.S2) e do 2.º incremento (UC-04.S1, UC-05.S1, UC-05.S2 e UC-06.S1) a endpoints e módulos.  |
 
 **Controlo de versões**
 
@@ -76,7 +76,7 @@ Na preparação das changes, o grupo reviu os ficheiros design.md e as tarefas t
 
 <img src="../../assets/Diagramas/packageDiagram.png" style="width:6.2in;height:5.9in" />
 
-*Figura 1: Vista lógica da arquitetura (diagrama de pacotes). A cinzento: módulos de incrementos futuros.*
+*Figura 1: Vista lógica da arquitetura (diagrama de pacotes), feita no 1.º incremento. A cinzento: módulos que ainda não estavam implementados (os Alertas entraram no 2.º incremento).*
 
 A articulação entre os módulos decorre da seguinte forma:
 A Aplicação Web (camada de interface) comunica apenas com a API de serviços, que expõe os casos de uso aos módulos do domínio.
@@ -92,7 +92,7 @@ A Aplicação Web (camada de interface) comunica apenas com a API de serviços, 
 - **Repositório de dados do sistema:** guarda os dados das máquinas, as associações a sensores, as leituras, os produtos, o stock  e os lotes.
 - **Repositório de dados dos parceiros:** destina-se aos dados necessários à integração com parceiros, prevista para um incremento futuro.
 
-Entram no 1.º incremento a Aplicação Web, a API de serviços, a Gestão de máquinas e estado, a Gestão de stock e validades, a Integração com sensores IoT, o Broker MQTT, o Repositório de dados dos clientes e o Repositório de dados do sistema. Ficam para incrementos futuros os módulos a cinzento: Alertas (Épico #3) e Integração com parceiros e o respetivo Repositório de dados dos parceiros. No 2.º incremento entra também o módulo de Alertas (épico #3: UC-05.S1, UC-05.S2 e UC-06.S1): compara cada leitura recebida com os parâmetros de alerta da máquina, cria os alertas e regista o seu tratamento, e a classificação «Com alerta» passa a ler os alertas ativos (ADR-004).
+Entram no 1.º incremento a Aplicação Web, a API de serviços, a Gestão de máquinas e estado, a Gestão de stock e validades, a Integração com sensores IoT, o Broker MQTT, o Repositório de dados dos clientes e o Repositório de dados do sistema. No 2.º incremento entram o mapa da rede (UC-04.S1) e o módulo de Alertas (épico #3: UC-05.S1, UC-05.S2 e UC-06.S1), que na Figura 1 ainda aparece a cinzento: compara cada leitura recebida com os parâmetros de alerta da máquina, cria os alertas e regista o seu tratamento, e a classificação «Com alerta» passa a ler os alertas ativos (ADR-004). Ficam para incrementos futuros a Integração com parceiros e o respetivo Repositório de dados dos parceiros.
 
 ## Integração de sistemas e dispositivos
 
@@ -152,7 +152,7 @@ Módulos: Aplicação Web, API de serviços, Gestão de máquinas e estado, Gest
 
 Integração com sensores IoT, Broker MQTT, Repositório de dados dos clientes e Repositório de dados do sistema;
 
-futuros: Alertas, Integração com parceiros e Repositório de dados dos parceiros.
+futuros: Integração com parceiros e Repositório de dados dos parceiros.
 
 Decisões: docs/adr/ (ADR-001 stack; ADR-004 estado derivado; ADR-005 broker MQTT; ADR-006 separação lógica dos repositórios).
 
