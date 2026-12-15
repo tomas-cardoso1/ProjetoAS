@@ -57,7 +57,7 @@ test('CT-05.4 Filtrar alertas por prioridade e estado', async ({ page }) => {
   await expect(page.getByTestId('alerts-empty')).toBeVisible();
 });
 
-test('CT-05.5 Situação já normalizada: o detalhe indica que a temperatura voltou ao normal', async ({ page, request }) => {
+test('CT-05.5 Situação já normalizada: o detalhe indica que a temperatura voltou ao normal e o alerta pode ser tratado', async ({ page, request }) => {
   test.setTimeout(60_000);
   const { sensor, machineId } = await machineWithTemperatureAlert(request, 'sensor-ct-05-5-e2e');
   try {
@@ -72,6 +72,12 @@ test('CT-05.5 Situação já normalizada: o detalhe indica que a temperatura vol
     await page.getByTestId('alert-item-open').click();
     await expect(page.getByTestId('alert-detail-normalized')).toBeVisible();
     await expect(page.getByTestId('alert-detail-last-temperature')).toHaveText('6 °C');
+
+    // A SRS diz que, com a situação normalizada, o alerta pode ser marcado como tratado.
+    const detail = page.getByTestId('alert-detail');
+    await detail.getByTestId('alert-action-text').fill('Temperatura normalizada sem intervenção');
+    await detail.getByTestId('alert-action-resolve').click();
+    await expect(detail.getByTestId('alert-detail-state')).toHaveText('Tratado');
   } finally {
     await sensor.close();
   }
