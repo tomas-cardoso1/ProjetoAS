@@ -51,6 +51,7 @@ Requisitos: Docker Desktop e Node.js 22.
 2. Backend (pasta `backend`): `npm install`, `npm run db:reset` e `npm run dev`
 3. Frontend (pasta `frontend`): `npm install` e `npm run dev`, e abrir http://localhost:5173
 4. Simulador de sensores (opcional, pasta `backend`): `npm run simulador`
+5. Para medir com o Lighthouse, usar a versão de produção do frontend: `npm run build` e `npm run preview`, e abrir http://localhost:4173. O servidor de desenvolvimento (`npm run dev`) não junta nem comprime o código, por isso dá tempos de carregamento muito piores.
 
 Os dados de teste (`npm run db:reset`) usam a hora em que são criados: ao fim de 10 minutos sem leituras as máquinas passam a Offline (BR-03, CR-01). Para voltar a ter máquinas online, basta correr de novo `npm run db:reset`.
 
