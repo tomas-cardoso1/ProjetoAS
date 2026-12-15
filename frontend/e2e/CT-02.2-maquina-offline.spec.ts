@@ -1,13 +1,18 @@
 import { expect, test } from '@playwright/test';
+import { mapServiceAvailable } from './map-support';
 
 const offlineMachineId = '00000000-0000-4000-8000-000000000202';
 
 test('CT-02.2 Máquina offline (sem dados há mais de 10 minutos, CR-01)', async ({ page }) => {
+  await mapServiceAvailable(page);
   await page.goto('/');
 
-  const machineSelector = page.getByTestId('machine-selector');
-  await expect(machineSelector).toBeEnabled();
-  await machineSelector.selectOption(offlineMachineId);
+  // A SRS diz «Seleciona a máquina no mapa»: clicar no ponto e abrir o estado completo.
+  // O ponto fica por baixo de outro com as mesmas coordenadas, por isso o clique é enviado ao próprio ponto.
+  await page.locator(`[data-testid="map-marker"][data-machine-id="${offlineMachineId}"]`).dispatchEvent('click');
+  await expect(page.getByTestId('map-summary-state')).toHaveText('Offline');
+  await page.getByTestId('map-open-status').click();
+  await expect(page.getByTestId('machine-selector')).toHaveValue(offlineMachineId);
 
   await expect(page.getByTestId('machine-state')).toHaveText('Offline');
   await expect(page.getByTestId('machine-data-status')).toHaveText(
