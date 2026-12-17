@@ -1,6 +1,6 @@
 # Projeto de AS — God's Eye
 
-**Versão:** v0.2 (2.º incremento) · Última atualização: 15/12/2026
+**Versão:** v0.2.3 (2.º incremento e UC-12.S1) · Última atualização: 17/12/2026
 
 ## Elementos do grupo
 
@@ -18,7 +18,7 @@ Projeto desenvolvido no âmbito da unidade curricular de Análise de Sistemas (A
 | Incremento | Tag | Conteúdo |
 |---|---|---|
 | 1.º | v0.1 | Épico #1: UC-01.S1 registar máquina, UC-02.S1 consultar estado, UC-03.S1 e UC-03.S2 stock e validades |
-| 2.º | v0.2 | Épico #2: UC-04.S1 mapa da rede. Épico #3: UC-05.S1 detetar alerta, UC-05.S2 tratar alertas, UC-06.S1 parâmetros de alerta. CR-01: máquina Offline ao fim de 10 minutos sem dados |
+| 2.º | v0.2 | Épico #2: UC-04.S1 mapa da rede. Épico #3: UC-05.S1 detetar alerta, UC-05.S2 tratar alertas, UC-06.S1 parâmetros de alerta. CR-01: máquina Offline ao fim de 10 minutos sem dados. Antecipado do épico #6: UC-12.S1 histórico de uma máquina |
 
 ## Organização do repositório
 
@@ -31,7 +31,7 @@ Projeto desenvolvido no âmbito da unidade curricular de Análise de Sistemas (A
 | `docs/cr/` | Pedidos de alteração (CR-01) |
 | `docs/qa/` | Relatórios do Lighthouse da v0.2 |
 | `openspec/` | Configuração, specs consolidadas (`specs/`) e changes arquivadas (`changes/archive/`) |
-| `assets/` | Entregáveis em PDF, diagramas, protótipos e apresentações |
+| `assets/` | Entregáveis em PDF de cada iteração, diagramas, protótipos e apresentações. Os PDF da SRS (E4b) e do Desenho (E5) são os entregues nas iterações 3 e 4; a versão atual destes documentos é a de `docs/srs/` e `docs/design/` |
 | `.github/workflows/` | Pipeline de integração contínua |
 
 ## Agente e ferramentas de IA

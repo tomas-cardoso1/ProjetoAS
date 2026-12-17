@@ -2,7 +2,7 @@ openapi: 3.0.3
 info:
   title: God's Eye — API de serviços (1.º e 2.º incrementos)
   version: 0.2.0
-  description: Contrato proposto no E5 Desenho (secção 3). A autenticação dos pedidos de utilizadores (RNF-07, UC-18 e UC-19) está prevista para um incremento futuro: na v0.2 a API ainda não tem autenticação.
+  description: "Contrato proposto no E5 Desenho (secção 3). A autenticação dos pedidos de utilizadores (RNF-07, UC-18 e UC-19) está prevista para um incremento futuro: na v0.2 a API ainda não tem autenticação."
 paths:
   /api/machines:
     post:
@@ -49,6 +49,23 @@ paths:
           content:
             application/json:
               schema: { $ref: '#/components/schemas/MachineStock' }
+        '404': { description: Máquina não encontrada }
+  /api/machines/{id}/history:
+    get:
+      summary: Histórico da máquina num período (UC-12.S1 passos 1 a 3, A1 e E1)
+      description: Temperatura ao longo do período (com o intervalo aceitável da máquina), produtos que estiveram na máquina, alterações de stock entre leituras, alertas criados e intervenções (passagens de um alerta a «Em análise» e a «Tratado», com a ação tomada, BR-08), dos mais recentes para os mais antigos.
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+        - { name: de, in: query, required: false, description: "Início do período (por defeito, 7 dias antes do fim)", schema: { type: string, format: date-time } }
+        - { name: ate, in: query, required: false, description: "Fim do período (por defeito, agora); no máximo 90 dias depois do início", schema: { type: string, format: date-time } }
+        - { name: tipo, in: query, required: false, description: Filtro por tipo de informação (A1), schema: { type: string, enum: [produtos, alertas, intervencoes] } }
+      responses:
+        '200':
+          description: Histórico do período; semDados é true quando não há leituras, alertas nem intervenções (E1)
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/MachineHistory' }
+        '400': { description: "«Período inválido» (início depois do fim, mais de 90 dias ou datas mal formadas) ou tipo desconhecido" }
         '404': { description: Máquina não encontrada }
   /api/machines/{id}/alert-parameters:
     parameters:
@@ -266,3 +283,85 @@ components:
           type: string
           nullable: true
           description: Mensagem operacional apresentada quando o lote está expirado.
+    MachineHistory:
+      type: object
+      required: [maquinaId, localizacao, modelo, de, ate, tipo, semDados, resumo, limitesTemperatura, temperaturas, produtos, eventos]
+      properties:
+        maquinaId: { type: string, format: uuid }
+        localizacao: { type: string }
+        modelo: { type: string }
+        de: { type: string, format: date-time }
+        ate: { type: string, format: date-time }
+        tipo: { type: string, nullable: true, enum: [produtos, alertas, intervencoes] }
+        semDados: { type: boolean }
+        resumo:
+          type: object
+          required: [leituras, temperaturaMinima, temperaturaMaxima, temperaturaMedia, alteracoesDeStock, alertas, intervencoes]
+          properties:
+            leituras: { type: integer, minimum: 0 }
+            temperaturaMinima: { type: number, nullable: true }
+            temperaturaMaxima: { type: number, nullable: true }
+            temperaturaMedia: { type: number, nullable: true }
+            alteracoesDeStock: { type: integer, minimum: 0 }
+            alertas: { type: integer, minimum: 0 }
+            intervencoes: { type: integer, minimum: 0 }
+        limitesTemperatura:
+          type: object
+          description: Intervalo de temperatura aceitável da máquina (UC-06; por defeito 2 °C a 8 °C)
+          required: [minima, maxima]
+          properties:
+            minima: { type: number }
+            maxima: { type: number }
+        temperaturas:
+          type: array
+          description: Temperatura ao longo do período, por ordem cronológica; com mais de 300 leituras, uma entrada por intervalo de tempo igual, com a média, a mínima e a máxima
+          items:
+            type: object
+            required: [em, valor, minima, maxima, leituras]
+            properties:
+              em: { type: string, format: date-time, description: Hora da leitura ou centro do intervalo }
+              valor: { type: number, description: Temperatura da leitura ou média do intervalo }
+              minima: { type: number }
+              maxima: { type: number }
+              leituras: { type: integer, minimum: 1 }
+        produtos:
+          type: array
+          description: Produtos que estiveram na máquina no período (vazio com tipo alertas ou intervencoes)
+          items:
+            type: object
+            required: [produtoId, nome, primeiraLeitura, ultimaLeitura, unidadesMinimas, unidadesMaximas, unidadesNaUltimaLeitura]
+            properties:
+              produtoId: { type: string }
+              nome: { type: string }
+              primeiraLeitura: { type: string, format: date-time }
+              ultimaLeitura: { type: string, format: date-time }
+              unidadesMinimas: { type: integer, minimum: 0 }
+              unidadesMaximas: { type: integer, minimum: 0 }
+              unidadesNaUltimaLeitura: { type: integer, minimum: 0 }
+        eventos:
+          type: array
+          description: Mais recentes primeiro
+          items: { $ref: '#/components/schemas/MachineHistoryEvent' }
+    MachineHistoryEvent:
+      type: object
+      required: [tipo, em]
+      properties:
+        tipo: { type: string, enum: [stock, alerta, intervencao] }
+        em: { type: string, format: date-time }
+        alteracoes:
+          type: array
+          description: "Só em stock: antes null = produto entrou na máquina; depois null = produto retirado"
+          items:
+            type: object
+            required: [produtoId, nome, antes, depois]
+            properties:
+              produtoId: { type: string }
+              nome: { type: string }
+              antes: { type: integer, nullable: true }
+              depois: { type: integer, nullable: true }
+        alertaId: { type: integer, description: Só em alerta e intervencao }
+        tipoAlerta: { type: string, description: Só em alerta (temperatura ou stock) }
+        prioridade: { type: string, enum: [Alta, Média, Baixa], description: Só em alerta }
+        estado: { type: string, enum: [Por tratar, Em análise, Tratado], description: "Em alerta, o estado atual; em intervencao, o estado para que passou" }
+        motivo: { type: string, description: Só em alerta e intervencao }
+        acao: { type: string, nullable: true, description: Só em intervencao (BR-08) }

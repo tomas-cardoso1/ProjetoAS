@@ -3,6 +3,7 @@ import { NetworkMap } from './NetworkMap';
 import { AlertNotifications } from './AlertNotifications';
 import { AlertsPanel } from './AlertsPanel';
 import { AlertParametersPanel } from './AlertParametersPanel';
+import { MachineHistoryPanel } from './MachineHistoryPanel';
 
 import type { FormEvent } from 'react';
 
@@ -471,6 +472,7 @@ function App() {
         )}
       </section>
 
+      <MachineHistoryPanel machines={machines} selectedMachineId={selectedMachineId} />
       <AlertParametersPanel machines={machines} />
       <section aria-labelledby="registration-heading">
         <h2 id="registration-heading">Registar máquina</h2>
