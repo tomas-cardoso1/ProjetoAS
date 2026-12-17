@@ -53,7 +53,7 @@ paths:
   /api/machines/{id}/history:
     get:
       summary: Histórico da máquina num período (UC-12.S1 passos 1 a 3, A1 e E1)
-      description: Produtos que estiveram na máquina, alterações de stock entre leituras, alertas criados e intervenções (passagens de um alerta a «Em análise» e a «Tratado», com a ação tomada, BR-08), dos mais recentes para os mais antigos.
+      description: Temperatura ao longo do período (com o intervalo aceitável da máquina), produtos que estiveram na máquina, alterações de stock entre leituras, alertas criados e intervenções (passagens de um alerta a «Em análise» e a «Tratado», com a ação tomada, BR-08), dos mais recentes para os mais antigos.
       parameters:
         - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
         - { name: de, in: query, required: false, description: "Início do período (por defeito, 7 dias antes do fim)", schema: { type: string, format: date-time } }
@@ -285,7 +285,7 @@ components:
           description: Mensagem operacional apresentada quando o lote está expirado.
     MachineHistory:
       type: object
-      required: [maquinaId, localizacao, modelo, de, ate, tipo, semDados, resumo, produtos, eventos]
+      required: [maquinaId, localizacao, modelo, de, ate, tipo, semDados, resumo, limitesTemperatura, temperaturas, produtos, eventos]
       properties:
         maquinaId: { type: string, format: uuid }
         localizacao: { type: string }
@@ -305,6 +305,25 @@ components:
             alteracoesDeStock: { type: integer, minimum: 0 }
             alertas: { type: integer, minimum: 0 }
             intervencoes: { type: integer, minimum: 0 }
+        limitesTemperatura:
+          type: object
+          description: Intervalo de temperatura aceitável da máquina (UC-06; por defeito 2 °C a 8 °C)
+          required: [minima, maxima]
+          properties:
+            minima: { type: number }
+            maxima: { type: number }
+        temperaturas:
+          type: array
+          description: Temperatura ao longo do período, por ordem cronológica; com mais de 300 leituras, uma entrada por intervalo de tempo igual, com a média, a mínima e a máxima
+          items:
+            type: object
+            required: [em, valor, minima, maxima, leituras]
+            properties:
+              em: { type: string, format: date-time, description: Hora da leitura ou centro do intervalo }
+              valor: { type: number, description: Temperatura da leitura ou média do intervalo }
+              minima: { type: number }
+              maxima: { type: number }
+              leituras: { type: integer, minimum: 1 }
         produtos:
           type: array
           description: Produtos que estiveram na máquina no período (vazio com tipo alertas ou intervencoes)

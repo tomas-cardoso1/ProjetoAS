@@ -1,4 +1,5 @@
-// UC-12.S1: histórico de uma máquina num período (produtos e stock, alertas e intervenções, BR-08).
+// UC-12.S1: histórico de uma máquina num período (temperatura, produtos e stock, alertas e intervenções, BR-08).
+import { DEFAULT_TEMPERATURE_LIMITS, type TemperatureLimits } from '../alerts/alerts';
 
 export type HistoryType = 'produtos' | 'alertas' | 'intervencoes';
 
@@ -7,6 +8,8 @@ export const DEFAULT_PERIOD_DAYS = 7;
 /** Período máximo de uma consulta, para a resposta não crescer sem limite (RNF-02). */
 export const MAX_PERIOD_DAYS = 90;
 const MILLISECONDS_PER_DAY = 24 * 60 * 60 * 1000;
+/** Pontos no máximo na série de temperatura; acima disto as leituras são agrupadas por intervalos de tempo iguais. */
+export const MAX_TEMPERATURE_POINTS = 300;
 
 export interface HistoryQuery {
   de?: string;
@@ -61,6 +64,17 @@ export interface HistoryRepository {
   readings(machineId: string, period: HistoryPeriod): Promise<{ anterior: ReadingRecord | null; leituras: ReadingRecord[] }>;
   alerts(machineId: string, period: HistoryPeriod): Promise<AlertRecord[]>;
   interventions(machineId: string, period: HistoryPeriod): Promise<InterventionRecord[]>;
+  /** Intervalo de temperatura aceitável configurado para a máquina (UC-06), ou null para o por defeito. */
+  temperatureLimits(machineId: string): Promise<TemperatureLimits | null>;
+}
+
+export interface TemperaturePoint {
+  em: string;
+  /** Temperatura da leitura ou, num grupo de leituras, a média do grupo. */
+  valor: number;
+  minima: number;
+  maxima: number;
+  leituras: number;
 }
 
 export interface StockChange {
@@ -104,6 +118,8 @@ export interface MachineHistory {
   tipo: HistoryType | null;
   semDados: boolean;
   resumo: HistorySummary;
+  limitesTemperatura: TemperatureLimits;
+  temperaturas: TemperaturePoint[];
   produtos: ProductHistory[];
   eventos: HistoryEvent[];
 }
@@ -202,6 +218,43 @@ export function stockEvents(previous: ReadingRecord | null, readings: ReadingRec
   return events;
 }
 
+/**
+ * Série da temperatura ao longo do período: uma leitura por ponto ou, com mais de MAX_TEMPERATURE_POINTS
+ * leituras, grupos de intervalos de tempo iguais com a média, a mínima e a máxima de cada grupo.
+ */
+export function temperatureSeries(readings: ReadingRecord[], period: HistoryPeriod, maxPoints = MAX_TEMPERATURE_POINTS): TemperaturePoint[] {
+  if (readings.length <= maxPoints) {
+    return readings.map((reading) => ({
+      em: reading.em.toISOString(),
+      valor: reading.temperatura,
+      minima: reading.temperatura,
+      maxima: reading.temperatura,
+      leituras: 1,
+    }));
+  }
+  const start = period.de.getTime();
+  const width = (period.ate.getTime() - start) / maxPoints;
+  const buckets = new Map<number, ReadingRecord[]>();
+  for (const reading of readings) {
+    const bucket = Math.min(maxPoints - 1, Math.max(0, Math.floor((reading.em.getTime() - start) / width)));
+    const group = buckets.get(bucket) ?? [];
+    group.push(reading);
+    buckets.set(bucket, group);
+  }
+  return [...buckets.entries()]
+    .sort(([a], [b]) => a - b)
+    .map(([bucket, group]) => {
+      const values = group.map((reading) => reading.temperatura);
+      return {
+        em: new Date(start + (bucket + 0.5) * width).toISOString(),
+        valor: round(values.reduce((sum, value) => sum + value, 0) / values.length),
+        minima: Math.min(...values),
+        maxima: Math.max(...values),
+        leituras: group.length,
+      };
+    });
+}
+
 function round(value: number): number {
   return Math.round(value * 10) / 10;
 }
@@ -218,10 +271,11 @@ export class MachineHistoryService {
     const machine = await this.repository.findMachine(machineId);
     if (!machine) return null;
 
-    const [{ anterior, leituras }, alerts, interventions] = await Promise.all([
+    const [{ anterior, leituras }, alerts, interventions, limits] = await Promise.all([
       this.repository.readings(machineId, period),
       this.repository.alerts(machineId, period),
       this.repository.interventions(machineId, period),
+      this.repository.temperatureLimits(machineId),
     ]);
 
     const temperatures = leituras.map((reading) => reading.temperatura);
@@ -273,6 +327,8 @@ export class MachineHistoryService {
         alertas: alerts.length,
         intervencoes: interventions.length,
       },
+      limitesTemperatura: limits ?? DEFAULT_TEMPERATURE_LIMITS,
+      temperaturas: temperatureSeries(leituras, period),
       produtos: tipo === null || tipo === 'produtos' ? summariseProducts(leituras) : [],
       eventos,
     };

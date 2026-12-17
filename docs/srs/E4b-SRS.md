@@ -116,7 +116,7 @@ O 1.º incremento (v0.1) entrega o épico #1. O 2.º incremento (v0.2) entrega o
   3. O sistema mostra o histórico: produtos que lá estiveram, stock, alertas e intervenções.
   4. O gestor analisa a informação e exporta, se precisar.
 - **Fluxos alternativos e de exceção:** A1 Filtrar por tipo de informação (produtos, alertas ou intervenções). A2 Exportar o histórico. E1 Sem dados no período escolhido.
-- **Nota do UC-12.S1:** enquanto o UC-09 (registar conclusão de intervenção) não existe, as intervenções são o tratamento dos alertas: as passagens a «Em análise» e a «Tratado», com a ação tomada (BR-08). O período por defeito são os últimos 7 dias e uma consulta abrange no máximo 90 dias.
+- **Nota do UC-12.S1:** enquanto o UC-09 (registar conclusão de intervenção) não existe, as intervenções são o tratamento dos alertas: as passagens a «Em análise» e a «Tratado», com a ação tomada (BR-08). Os dados da máquina incluem a temperatura ao longo do período, num gráfico com o intervalo aceitável (UC-06) e uma tabela. O período por defeito são os últimos 7 dias e uma consulta abrange no máximo 90 dias.
 - **BR:** BR-08. **RNF:** RNF-02, RNF-06. **Slices:** UC-12.S1 (FB passos 1 a 3 + A1 + E1).
 
 ## 3.5 Slices dos casos de utilização
@@ -131,7 +131,7 @@ O 1.º incremento (v0.1) entrega o épico #1. O 2.º incremento (v0.2) entrega o
 | UC-05.S1 | UC-05 | Fluxo básico (passos 1 a 4) | Deteção de uma condição anormal, criação do alerta e notificação do gestor (BR-06, BR-07) | Implemented | 3 |
 | UC-05.S2 | UC-05 | FB + A1 + A2 + E1 + E2 | Consulta, filtragem e tratamento de alertas, com registo da ação tomada e do histórico (BR-07, BR-08) | Implemented | 3 |
 | UC-06.S1 | UC-06 | Fluxo básico + E1 | Configuração e validação dos parâmetros que determinam a emissão de alertas | Implemented | 3 |
-| UC-12.S1 | UC-12 | FB (passos 1 a 3) + A1 + E1 | Consulta do histórico de produtos, stock, alertas e intervenções de uma máquina num período, com filtro por tipo de informação (BR-08) | Implemented | 6 |
+| UC-12.S1 | UC-12 | FB (passos 1 a 3) + A1 + E1 | Consulta do histórico de temperatura, produtos, stock, alertas e intervenções de uma máquina num período, com filtro por tipo de informação (BR-08) | Implemented | 6 |
 
 ## 3.6 Casos de teste (critérios de aceitação)
 
@@ -152,7 +152,7 @@ O 1.º incremento (v0.1) entrega o épico #1. O 2.º incremento (v0.2) entrega o
 | CT-05.5 | UC-05.S2 | A temperatura da máquina voltou ao intervalo aceitável depois de o alerta ser criado | O gestor abre o detalhe do alerta | O sistema indica «Situação já normalizada» e permite marcar o alerta como tratado | BR-06, BR-08 |
 | CT-06.1 | UC-06.S1 | Gestor no ecrã de definição de alertas da máquina de vending | Define o stock mínimo para 5 unidades e a temperatura máxima para 8 °C e guarda | O sistema valida e passa a aplicar os novos limites nas próximas leituras enviadas pelos sensores | BR-04, BR-06 |
 | CT-06.2 | UC-06.S1 | Gestor a configurar parâmetros de alerta | Introduz um valor negativo no campo de stock mínimo ou limite de temperatura inválido | O sistema bloqueia a submissão e apresenta uma mensagem de aviso («Valor de parâmetro inválido») | RNF-03 |
-| CT-12.1 | UC-12.S1 | Máquina com leituras de stock, um alerta de temperatura e o tratamento desse alerta com a ação tomada, nos últimos 7 dias | O gestor escolhe a máquina e o período e, a seguir, filtra por «Intervenções» | O sistema mostra os produtos que estiveram na máquina (unidades mínimas, máximas e na última leitura), as alterações de stock, os alertas e as intervenções com a ação tomada, dos mais recentes para os mais antigos; com o filtro, mostra só as intervenções | BR-08, RNF-02 |
+| CT-12.1 | UC-12.S1 | Máquina com leituras de stock, um alerta de temperatura e o tratamento desse alerta com a ação tomada, nos últimos 7 dias | O gestor escolhe a máquina e o período e, a seguir, filtra por «Intervenções» | O sistema mostra a temperatura ao longo do período com o intervalo aceitável e as leituras fora dele, os produtos que estiveram na máquina (unidades mínimas, máximas e na última leitura), as alterações de stock, os alertas e as intervenções com a ação tomada, dos mais recentes para os mais antigos; com o filtro, mostra só as intervenções | BR-08, RNF-02 |
 | CT-12.2 | UC-12.S1 | Máquina sem leituras nem alertas no período escolhido | O gestor consulta o histórico desse período | O sistema indica «Sem dados no período escolhido»; um período com o início depois do fim ou com mais de 90 dias é recusado com «Período inválido» | RNF-06 |
 
 ## 3.7 Correspondência com o OpenSpec e rastreabilidade

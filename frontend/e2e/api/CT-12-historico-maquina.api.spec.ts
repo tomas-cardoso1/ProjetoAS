@@ -4,6 +4,8 @@ import { machineWithTemperatureAlert } from '../alert-support';
 interface HistoryJson {
   maquinaId: string;
   semDados: boolean;
+  limitesTemperatura: { minima: number; maxima: number };
+  temperaturas: { em: string; valor: number; leituras: number }[];
   resumo: { leituras: number; temperaturaMaxima: number | null; alertas: number; intervencoes: number; alteracoesDeStock: number };
   produtos: { produtoId: string; unidadesMinimas: number; unidadesMaximas: number; unidadesNaUltimaLeitura: number }[];
   eventos: Array<{
@@ -41,6 +43,9 @@ test.describe('UC-12.S1 Consultar histórico de uma máquina (API)', () => {
       const history = (await response.json()) as HistoryJson;
       expect(history.semDados).toBe(false);
       expect(history.resumo).toMatchObject({ leituras: 3, temperaturaMaxima: 9.5, alertas: 1, intervencoes: 2 });
+      // Temperatura ao longo do tempo: uma leitura por ponto, por ordem cronológica, com os limites por defeito (2 °C a 8 °C).
+      expect(history.temperaturas.map((point) => point.valor)).toEqual([6.5, 6.5, 9.5]);
+      expect(history.limitesTemperatura).toEqual({ minima: 2, maxima: 8 });
       expect(history.produtos).toEqual([
         expect.objectContaining({ produtoId: 'agua-50', unidadesMinimas: 14, unidadesMaximas: 20 }),
       ]);

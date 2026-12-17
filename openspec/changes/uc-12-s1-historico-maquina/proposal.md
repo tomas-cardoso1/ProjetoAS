@@ -4,8 +4,8 @@ O gestor de operações precisa de consultar o que aconteceu numa máquina ao lo
 
 ## What Changes
 
-- Novo endpoint `GET /api/machines/{id}/history?de=&ate=&tipo=` com o histórico da máquina no período: resumo (leituras, temperatura mínima, média e máxima, alterações de stock, alertas e intervenções), produtos que estiveram na máquina e acontecimentos (alterações de stock, alertas e intervenções), dos mais recentes para os mais antigos.
-- Nova secção «Histórico da máquina» na Aplicação Web: escolher a máquina, o período (por defeito os últimos 7 dias) e o tipo de informação.
+- Novo endpoint `GET /api/machines/{id}/history?de=&ate=&tipo=` com o histórico da máquina no período: resumo (leituras, temperatura mínima, média e máxima, alterações de stock, alertas e intervenções), temperatura ao longo do tempo com o intervalo aceitável da máquina, produtos que estiveram na máquina e acontecimentos (alterações de stock, alertas e intervenções), dos mais recentes para os mais antigos.
+- Nova secção «Histórico da máquina» na Aplicação Web: escolher a máquina, o período (por defeito os últimos 7 dias) e o tipo de informação; gráfico da temperatura ao longo do período, com o intervalo aceitável e as leituras fora dele, e a mesma informação em tabela.
 - O seed (`dbReset`) passa a ter 3 dias de leituras em cada máquina da rede de Aveiro e um alerta antigo já tratado nas máquinas com alerta, para a demonstração.
 
 ## Capabilities

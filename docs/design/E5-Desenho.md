@@ -192,7 +192,7 @@ A interface de serviços é uma API REST em JSON que separa a Aplicação Web da
 | machines              | GET /api/machines/{id}/alert-parameters; PUT /api/machines/{id}/alert-parameters   | Parâmetros de alerta da máquina (intervalo de temperatura, stock mínimo, dias para o fim da validade), com os valores por defeito e validação («Valor de parâmetro inválido»). |
 | stock                 | GET /api/machines/{id}/stock                                                      | Stock por produto (unidades, capacidade, mínimo, estado) com os lotes (validade e dias restantes).                                                                              |
 | stock                 | GET /api/machines/{id}/stock?filtro=stock-baixo\|perto-validade\|expirado&q=leite | Filtrar por estado e pesquisar por nome do produto; os dois combinam-se. Com a máquina Offline devolve o último stock conhecido e a hora da última atualização.                 |
-| history               | GET /api/machines/{id}/history?de=&ate=&tipo=produtos\|alertas\|intervencoes      | Histórico da máquina num período (por defeito os últimos 7 dias, no máximo 90): produtos que lá estiveram, alterações de stock, alertas e intervenções com a ação tomada (UC-12.S1, BR-08). |
+| history               | GET /api/machines/{id}/history?de=&ate=&tipo=produtos\|alertas\|intervencoes      | Histórico da máquina num período (por defeito os últimos 7 dias, no máximo 90): temperatura ao longo do período com o intervalo aceitável, produtos que lá estiveram, alterações de stock, alertas e intervenções com a ação tomada (UC-12.S1, BR-08). |
 
  
 

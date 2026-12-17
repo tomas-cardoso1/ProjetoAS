@@ -15,6 +15,13 @@ test('CT-12.1 O gestor escolhe a máquina e o período e vê os produtos, o stoc
 
   await expect(section.getByTestId('history-product')).toHaveCount(4);
   await expect(section.getByTestId('history-alerts')).toHaveText('2');
+  // Temperatura ao longo do tempo: 13 leituras em 3 dias, 2 acima do máximo de 8 °C (o alerta antigo e o atual).
+  const chart = section.getByTestId('history-temperature-chart');
+  await expect(chart).toBeVisible();
+  await expect(chart.getByTestId('history-temperature-outside')).toHaveText('2 pontos fora do intervalo.');
+  await expect(chart.getByTestId('history-temperature-outside-point')).toHaveCount(2);
+  await chart.getByText('Ver as temperaturas em tabela').click();
+  await expect(chart.getByTestId('history-temperature-row')).toHaveCount(13);
   await expect(section.getByTestId('history-interventions')).toHaveText('2');
   await expect(section.locator('[data-testid="history-event"][data-tipo="stock"]').first()).toBeVisible();
   await expect(section.locator('[data-testid="history-event"][data-tipo="alerta"]')).toHaveCount(2);

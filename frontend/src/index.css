@@ -700,3 +700,118 @@ code {
 .history-event--stock {
   border-left-color: #2563eb;
 }
+
+/* UC-12.S1: gráfico da temperatura no histórico (uma série; intervalo aceitável a verde claro) */
+.temperature-chart {
+  --chart-line: #257de0;
+  --chart-band: rgba(10, 172, 35, 0.1);
+  --chart-limit: #0a8a1f;
+  --chart-grid: #e5e4e7;
+  --chart-axis: #666666;
+  --chart-critical: #d4351c;
+  --chart-surface: var(--bg);
+  margin: 0 0 1.5rem;
+}
+
+@media (prefers-color-scheme: dark) {
+  .temperature-chart {
+    --chart-line: #338ced;
+    --chart-band: rgba(74, 222, 128, 0.07);
+    --chart-limit: #4ade80;
+    --chart-grid: #2e303a;
+    --chart-axis: #9c9c9c;
+    --chart-critical: #f87171;
+  }
+}
+
+.temperature-chart figcaption {
+  margin-bottom: 0.5rem;
+  font-size: 0.9rem;
+}
+
+.temperature-chart-plot {
+  position: relative;
+}
+
+.temperature-chart svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+.temperature-band {
+  fill: var(--chart-band);
+}
+
+.temperature-grid {
+  stroke: var(--chart-grid);
+  stroke-width: 1;
+}
+
+.temperature-limit {
+  stroke: var(--chart-limit);
+  stroke-width: 1;
+  stroke-dasharray: 4 4;
+}
+
+.temperature-axis {
+  fill: var(--chart-axis);
+  font-size: 12px;
+}
+
+.temperature-line {
+  fill: none;
+  stroke: var(--chart-line);
+  stroke-width: 2;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+
+.temperature-single,
+.temperature-hover-dot {
+  fill: var(--chart-line);
+  stroke: var(--chart-surface);
+  stroke-width: 2;
+}
+
+.temperature-outside {
+  fill: var(--chart-critical);
+  stroke: var(--chart-surface);
+  stroke-width: 2;
+}
+
+.temperature-crosshair {
+  stroke: var(--chart-axis);
+  stroke-width: 1;
+}
+
+.temperature-tooltip {
+  position: absolute;
+  top: 0.5rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.1rem;
+  padding: 0.4rem 0.6rem;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--bg);
+  box-shadow: var(--shadow);
+  font-size: 0.85rem;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+.temperature-tooltip strong {
+  color: var(--text-h);
+}
+
+.temperature-tooltip-warning {
+  color: var(--chart-critical);
+  font-weight: 600;
+}
+
+.temperature-table summary {
+  cursor: pointer;
+  margin-top: 0.5rem;
+}

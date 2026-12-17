@@ -6,6 +6,7 @@ import {
   resolvePeriod,
   stockEvents,
   summariseProducts,
+  temperatureSeries,
   type HistoryRepository,
   type ReadingRecord,
 } from '../src/history/history';
@@ -114,11 +115,44 @@ function repository(overrides: Partial<HistoryRepository> = {}): HistoryReposito
     interventions: async () => [
       { alertaId: 1, em: new Date('2026-12-16T08:00:00Z'), estado: 'Tratado', acao: 'Termóstato ajustado', motivo: 'Temperatura alta' },
     ],
+    temperatureLimits: async () => null,
     ...overrides,
   };
 }
 
+describe('UC-12.S1 série de temperatura', () => {
+  const period = { de: new Date('2026-12-16T00:00:00Z'), ate: new Date('2026-12-16T04:00:00Z') };
+
+  it('com poucas leituras, um ponto por leitura', () => {
+    const series = temperatureSeries([reading('2026-12-16T01:00:00Z', 5, {}), reading('2026-12-16T02:00:00Z', 9, {})], period);
+    expect(series).toEqual([
+      { em: '2026-12-16T01:00:00.000Z', valor: 5, minima: 5, maxima: 5, leituras: 1 },
+      { em: '2026-12-16T02:00:00.000Z', valor: 9, minima: 9, maxima: 9, leituras: 1 },
+    ]);
+  });
+
+  it('com mais leituras do que o máximo de pontos, agrupa por intervalos iguais com média, mínima e máxima', () => {
+    const readings = [
+      reading('2026-12-16T00:10:00Z', 4, {}),
+      reading('2026-12-16T00:20:00Z', 6, {}),
+      reading('2026-12-16T03:30:00Z', 10, {}),
+    ];
+    expect(temperatureSeries(readings, period, 2)).toEqual([
+      { em: '2026-12-16T01:00:00.000Z', valor: 5, minima: 4, maxima: 6, leituras: 2 },
+      { em: '2026-12-16T03:00:00.000Z', valor: 10, minima: 10, maxima: 10, leituras: 1 },
+    ]);
+  });
+});
+
 describe('UC-12.S1 serviço do histórico', () => {
+  it('devolve os limites de temperatura da máquina ou os por defeito (2 °C a 8 °C)', async () => {
+    const defaults = await new MachineHistoryService(repository(), () => now).get(machineId);
+    expect(defaults?.limitesTemperatura).toEqual({ minima: 2, maxima: 8 });
+    expect(defaults?.temperaturas.map((point) => point.valor)).toEqual([5, 9.5]);
+    const custom = await new MachineHistoryService(repository({ temperatureLimits: async () => ({ minima: 0, maxima: 6 }) }), () => now).get(machineId);
+    expect(custom?.limitesTemperatura).toEqual({ minima: 0, maxima: 6 });
+  });
+
   it('junta stock, alertas e intervenções, mais recentes primeiro, com o resumo da temperatura', async () => {
     const history = await new MachineHistoryService(repository(), () => now).get(machineId);
     expect(history?.eventos.map((event) => event.tipo)).toEqual(['intervencao', 'alerta', 'stock', 'stock']);

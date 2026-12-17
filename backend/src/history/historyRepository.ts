@@ -1,4 +1,5 @@
 import type { Pool } from 'pg';
+import type { TemperatureLimits } from '../alerts/alerts';
 import type {
   AlertRecord,
   HistoryPeriod,
@@ -62,6 +63,14 @@ export class PostgresHistoryRepository implements HistoryRepository {
       [machineId, period.de, period.ate],
     );
     return result.rows.map((row) => ({ ...row, alertaId: Number(row.alertaId) }));
+  }
+
+  async temperatureLimits(machineId: string): Promise<TemperatureLimits | null> {
+    const result = await this.pool.query<TemperatureLimits>(
+      'SELECT temperature_min AS minima, temperature_max AS maxima FROM machine_alert_parameters WHERE machine_id = $1',
+      [machineId],
+    );
+    return result.rows[0] ?? null;
   }
 
   /** Intervenções: mudanças de estado de um alerta depois da criação («Em análise» e «Tratado», com a ação tomada, BR-08). */

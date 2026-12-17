@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { TemperatureChart, type TemperaturePoint } from './TemperatureChart';
 
 type HistoryType = '' | 'produtos' | 'alertas' | 'intervencoes';
 
@@ -39,6 +40,8 @@ interface MachineHistory {
     alertas: number;
     intervencoes: number;
   };
+  limitesTemperatura: { minima: number; maxima: number };
+  temperaturas: TemperaturePoint[];
   produtos: ProductHistory[];
   eventos: HistoryEvent[];
 }
@@ -212,6 +215,13 @@ export function MachineHistoryPanel({ machines, selectedMachineId }: MachineHist
               <dd data-testid="history-interventions">{history.resumo.intervencoes}</dd>
             </div>
           </dl>
+
+          {history.temperaturas.length > 0 && (
+            <>
+              <h3>Temperatura</h3>
+              <TemperatureChart pontos={history.temperaturas} limites={history.limitesTemperatura} de={history.de} ate={history.ate} />
+            </>
+          )}
 
           {history.produtos.length > 0 && (
             <>
