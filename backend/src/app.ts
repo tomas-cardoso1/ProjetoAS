@@ -8,6 +8,8 @@ import { AlertNotFoundError, AlertTreatmentError, type AlertFilter, type AlertSe
 import { PostgresReadingErrorLog } from './iot/readingErrorLog';
 import { AlertParametersService, InvalidAlertParametersError } from './alerts/alertParameters';
 import { PostgresAlertParametersRepository } from './alerts/alertParametersRepository';
+import { createMachineHistoryService } from './history/createHistoryService';
+import { InvalidHistoryPeriodError, type HistoryQuery, type MachineHistoryService } from './history/history';
 import {
   ClientNotFoundError,
   MachineRegistrationService,
@@ -23,6 +25,7 @@ export function buildApp(
   stockService: StockService = createStockService(),
   alertService: AlertService = createAlertService(),
   alertParametersService: AlertParametersService = new AlertParametersService(new PostgresAlertParametersRepository(pool)),
+  machineHistoryService: MachineHistoryService = createMachineHistoryService(),
 ) {
   const app = Fastify();
 
@@ -114,6 +117,33 @@ export function buildApp(
       );
       if (!stock) return reply.code(404).send({ message: 'Máquina não encontrada' });
       return stock;
+    },
+  );
+
+  // UC-12.S1: histórico da máquina no período escolhido (produtos e stock, alertas e intervenções); A1 filtro por tipo.
+  app.get<{ Params: { id: string }; Querystring: HistoryQuery }>(
+    '/api/machines/:id/history',
+    {
+      schema: {
+        querystring: {
+          type: 'object',
+          properties: {
+            de: { type: 'string' },
+            ate: { type: 'string' },
+            tipo: { type: 'string', enum: ['produtos', 'alertas', 'intervencoes'] },
+          },
+        },
+      },
+    },
+    async (request, reply) => {
+      try {
+        const history = await machineHistoryService.get(request.params.id, request.query);
+        if (!history) return reply.code(404).send({ message: 'Máquina não encontrada' });
+        return history;
+      } catch (error) {
+        if (error instanceof InvalidHistoryPeriodError) return reply.code(400).send({ message: error.message });
+        throw error;
+      }
     },
   );
 

@@ -18,7 +18,7 @@ Projeto desenvolvido no âmbito da unidade curricular de Análise de Sistemas (A
 | Incremento | Tag | Conteúdo |
 |---|---|---|
 | 1.º | v0.1 | Épico #1: UC-01.S1 registar máquina, UC-02.S1 consultar estado, UC-03.S1 e UC-03.S2 stock e validades |
-| 2.º | v0.2 | Épico #2: UC-04.S1 mapa da rede. Épico #3: UC-05.S1 detetar alerta, UC-05.S2 tratar alertas, UC-06.S1 parâmetros de alerta. CR-01: máquina Offline ao fim de 10 minutos sem dados |
+| 2.º | v0.2 | Épico #2: UC-04.S1 mapa da rede. Épico #3: UC-05.S1 detetar alerta, UC-05.S2 tratar alertas, UC-06.S1 parâmetros de alerta. CR-01: máquina Offline ao fim de 10 minutos sem dados. Antecipado do épico #6: UC-12.S1 histórico de uma máquina |
 
 ## Organização do repositório
 

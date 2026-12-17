@@ -608,3 +608,95 @@ code {
     color: #fca5a5;
   }
 }
+
+/* UC-12.S1: histórico da máquina */
+.history-section {
+  margin-bottom: 2rem;
+  text-align: left;
+}
+
+.history-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+  margin-bottom: 0.75rem;
+}
+
+.history-filters label {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.history-summary {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr));
+  gap: 0.75rem;
+  margin: 0 0 1rem;
+}
+
+.history-summary div {
+  padding: 0.5rem 0.75rem;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+}
+
+.history-summary dt {
+  font-size: 0.85rem;
+}
+
+.history-summary dd {
+  margin: 0;
+  color: var(--text-h);
+  font-weight: 600;
+}
+
+.history-table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-bottom: 1rem;
+}
+
+.history-table th,
+.history-table td {
+  border-bottom: 1px solid #d0d4da;
+  padding: 0.4rem;
+  text-align: left;
+}
+
+.history-events {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.history-event {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 0.75rem;
+  padding: 0.5rem 0.75rem;
+  border-left: 4px solid var(--border);
+  margin-bottom: 0.5rem;
+}
+
+.history-event ul {
+  flex-basis: 100%;
+  margin: 0;
+  padding-left: 1.25rem;
+}
+
+.history-event-type {
+  color: var(--text-h);
+}
+
+.history-event--alerta {
+  border-left-color: #b45309;
+}
+
+.history-event--intervencao {
+  border-left-color: #15803d;
+}
+
+.history-event--stock {
+  border-left-color: #2563eb;
+}

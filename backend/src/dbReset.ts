@@ -192,7 +192,9 @@ async function seedAveiroNetwork(
         JSON.stringify(stock.lots),
       ],
     );
+    await seedReadingHistory(client, id, index, seededAt - minutesAgo * 60 * 1000, stock.products, stock.lots, machine.state === 'alerta');
     if (machine.state === 'alerta') {
+      await seedTreatedAlert(client, id, seededAt);
       await client.query(
         `WITH created AS (
            INSERT INTO machine_alerts (machine_id, alert_type, priority, state, description, reading_value, reading_timestamp)
@@ -204,6 +206,63 @@ async function seedAveiroNetwork(
       );
     }
   }
+}
+
+// UC-12.S1: histórico de 3 dias por máquina, para a demonstração do histórico (uma leitura a cada 6 horas
+// antes da leitura atual). As unidades vão descendo até às da leitura atual, com uma reposição há 3 dias.
+const HISTORY_READINGS = 12;
+const HISTORY_INTERVAL_MS = 6 * 60 * 60 * 1000;
+
+async function seedReadingHistory(
+  client: { query(text: string, values?: unknown[]): Promise<unknown> },
+  machineId: string,
+  index: number,
+  latestReadingAt: number,
+  products: unknown[],
+  lots: unknown[],
+  withPastAlert: boolean,
+): Promise<void> {
+  for (let step = HISTORY_READINGS; step >= 1; step -= 1) {
+    const pastProducts = (products as Array<{ unidades: number; capacidadeMaxima: number }>).map((product, k) => ({
+      ...product,
+      unidades: Math.min(product.capacidadeMaxima, product.unidades + Math.floor((step * (1 + ((index + k) % 2))) / 2)),
+    }));
+    await client.query(
+      `INSERT INTO machine_readings
+         (machine_id, source_timestamp, temperature, operational_status, products, lots)
+       VALUES ($1, $2, $3, 'normal', $4::jsonb, $5::jsonb)`,
+      [
+        machineId,
+        new Date(latestReadingAt - step * HISTORY_INTERVAL_MS),
+        // A leitura de há 48 horas é a que gerou o alerta antigo já tratado (seedTreatedAlert).
+        withPastAlert && step === 8 ? 9.2 : 5 + ((index + step) % 4) * 0.5,
+        JSON.stringify(pastProducts),
+        JSON.stringify(lots),
+      ],
+    );
+  }
+}
+
+// UC-12.S1: um alerta antigo, já tratado com a ação tomada (BR-08), nas máquinas com alerta,
+// para o histórico mostrar uma intervenção.
+async function seedTreatedAlert(
+  client: { query(text: string, values?: unknown[]): Promise<unknown> },
+  machineId: string,
+  seededAt: number,
+): Promise<void> {
+  const hoursAgo = (hours: number): Date => new Date(seededAt - hours * 60 * 60 * 1000 - 60 * 1000);
+  await client.query(
+    `WITH created AS (
+       INSERT INTO machine_alerts (machine_id, alert_type, priority, state, description, reading_value, reading_timestamp, created_at)
+       VALUES ($1, 'temperatura', 'Alta', 'Tratado', 'Temperatura de 9.2 °C acima do máximo de 8 °C', 9.2, $2, $2)
+       RETURNING id
+     )
+     INSERT INTO machine_alert_history (alert_id, state, action, changed_at)
+     SELECT id, 'Por tratar', NULL, $2::timestamptz FROM created
+     UNION ALL SELECT id, 'Em análise', NULL, $3::timestamptz FROM created
+     UNION ALL SELECT id, 'Tratado', 'Técnico ajustou o termóstato e verificou a porta da máquina', $4::timestamptz FROM created`,
+    [machineId, hoursAgo(48), hoursAgo(47), hoursAgo(45)],
+  );
 }
 
 resetDatabase().catch((error: unknown) => {

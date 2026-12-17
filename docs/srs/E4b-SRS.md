@@ -11,10 +11,11 @@ Esta é a cópia em Markdown da SRS usada pelo agente de IA (OpenSpec). Contém 
 | #1 Representação digital de uma máquina individual | UC-01 Registar máquina e ativar gémeo digital; UC-02 Consultar estado de uma máquina; UC-03 Consultar stock e validades por lote | UC-01.S1, UC-02.S1, UC-03.S1, UC-03.S2 |
 | #2 Apresentação digital da rede de máquinas | UC-04 Visualizar mapa de rede das máquinas | UC-04.S1 |
 | #3 Alertas e notificações | UC-05 Receber e tratar alertas; UC-06 Configurar parâmetros de alerta | UC-05.S1, UC-05.S2, UC-06.S1 |
+| #6 Histórico (antecipado) | UC-12 Consultar histórico de uma máquina | UC-12.S1 |
 
-O 1.º incremento (v0.1) entrega o épico #1. O 2.º incremento (v0.2) entrega o épico #2 e os slices do épico #3, e o CR-01.
+O 1.º incremento (v0.1) entrega o épico #1. O 2.º incremento (v0.2) entrega o épico #2 e os slices do épico #3, e o CR-01. O slice UC-12.S1 do épico #6 (histórico de uma máquina) foi antecipado para o fim do 2.º incremento, porque aproveita os dados que os épicos #1 e #3 já guardam (leituras, alertas e tratamento dos alertas).
 
-Épicos seguintes (fora dos incrementos): #4 Gestão de rotas (UC-07 a UC-09), #5 Interligação entre parceiros (UC-10, UC-11), #6 Histórico (UC-12), #7 Algoritmos de previsão (UC-13), #8 Interface do cliente (UC-14 a UC-17), #9 Administração e segurança (UC-18 a UC-20), #10 Gestão da oferta alimentar e conformidade (UC-21 a UC-24).
+Épicos seguintes (fora dos incrementos): #4 Gestão de rotas (UC-07 a UC-09), #5 Interligação entre parceiros (UC-10, UC-11), #6 Histórico (UC-12, exceto o UC-12.S1), #7 Algoritmos de previsão (UC-13), #8 Interface do cliente (UC-14 a UC-17), #9 Administração e segurança (UC-18 a UC-20), #10 Gestão da oferta alimentar e conformidade (UC-21 a UC-24).
 
 ## 3.4 Especificação das interações
 
@@ -105,6 +106,19 @@ O 1.º incremento (v0.1) entrega o épico #1. O 2.º incremento (v0.2) entrega o
 - **Fluxos alternativos e de exceção:** A1 Aplicar os mesmos parâmetros a várias máquinas. A2 Repor os valores por defeito. E1 Valor inválido.
 - **BR:** BR-04, BR-05, BR-06. **Slices:** UC-06.S1.
 
+### UC-12 — Consultar histórico de uma máquina
+
+- **Ator primário:** Gestor de operações.
+- **Objetivo:** o gestor consulta o histórico de produtos e de dados de cada máquina, para análise e elaboração de relatórios.
+- **Fluxo básico:**
+  1. O gestor escolhe a máquina.
+  2. O gestor escolhe o período.
+  3. O sistema mostra o histórico: produtos que lá estiveram, stock, alertas e intervenções.
+  4. O gestor analisa a informação e exporta, se precisar.
+- **Fluxos alternativos e de exceção:** A1 Filtrar por tipo de informação (produtos, alertas ou intervenções). A2 Exportar o histórico. E1 Sem dados no período escolhido.
+- **Nota do UC-12.S1:** enquanto o UC-09 (registar conclusão de intervenção) não existe, as intervenções são o tratamento dos alertas: as passagens a «Em análise» e a «Tratado», com a ação tomada (BR-08). O período por defeito são os últimos 7 dias e uma consulta abrange no máximo 90 dias.
+- **BR:** BR-08. **RNF:** RNF-02, RNF-06. **Slices:** UC-12.S1 (FB passos 1 a 3 + A1 + E1).
+
 ## 3.5 Slices dos casos de utilização
 
 | Slice | UC | Fluxos cobertos | Valor entregue | Estado | Épico |
@@ -117,6 +131,7 @@ O 1.º incremento (v0.1) entrega o épico #1. O 2.º incremento (v0.2) entrega o
 | UC-05.S1 | UC-05 | Fluxo básico (passos 1 a 4) | Deteção de uma condição anormal, criação do alerta e notificação do gestor (BR-06, BR-07) | Implemented | 3 |
 | UC-05.S2 | UC-05 | FB + A1 + A2 + E1 + E2 | Consulta, filtragem e tratamento de alertas, com registo da ação tomada e do histórico (BR-07, BR-08) | Implemented | 3 |
 | UC-06.S1 | UC-06 | Fluxo básico + E1 | Configuração e validação dos parâmetros que determinam a emissão de alertas | Implemented | 3 |
+| UC-12.S1 | UC-12 | FB (passos 1 a 3) + A1 + E1 | Consulta do histórico de produtos, stock, alertas e intervenções de uma máquina num período, com filtro por tipo de informação (BR-08) | Implemented | 6 |
 
 ## 3.6 Casos de teste (critérios de aceitação)
 
@@ -137,6 +152,8 @@ O 1.º incremento (v0.1) entrega o épico #1. O 2.º incremento (v0.2) entrega o
 | CT-05.5 | UC-05.S2 | A temperatura da máquina voltou ao intervalo aceitável depois de o alerta ser criado | O gestor abre o detalhe do alerta | O sistema indica «Situação já normalizada» e permite marcar o alerta como tratado | BR-06, BR-08 |
 | CT-06.1 | UC-06.S1 | Gestor no ecrã de definição de alertas da máquina de vending | Define o stock mínimo para 5 unidades e a temperatura máxima para 8 °C e guarda | O sistema valida e passa a aplicar os novos limites nas próximas leituras enviadas pelos sensores | BR-04, BR-06 |
 | CT-06.2 | UC-06.S1 | Gestor a configurar parâmetros de alerta | Introduz um valor negativo no campo de stock mínimo ou limite de temperatura inválido | O sistema bloqueia a submissão e apresenta uma mensagem de aviso («Valor de parâmetro inválido») | RNF-03 |
+| CT-12.1 | UC-12.S1 | Máquina com leituras de stock, um alerta de temperatura e o tratamento desse alerta com a ação tomada, nos últimos 7 dias | O gestor escolhe a máquina e o período e, a seguir, filtra por «Intervenções» | O sistema mostra os produtos que estiveram na máquina (unidades mínimas, máximas e na última leitura), as alterações de stock, os alertas e as intervenções com a ação tomada, dos mais recentes para os mais antigos; com o filtro, mostra só as intervenções | BR-08, RNF-02 |
+| CT-12.2 | UC-12.S1 | Máquina sem leituras nem alertas no período escolhido | O gestor consulta o histórico desse período | O sistema indica «Sem dados no período escolhido»; um período com o início depois do fim ou com mais de 90 dias é recusado com «Período inválido» | RNF-06 |
 
 ## 3.7 Correspondência com o OpenSpec e rastreabilidade
 
@@ -150,6 +167,7 @@ O 1.º incremento (v0.1) entrega o épico #1. O 2.º incremento (v0.2) entrega o
 | UC-05 | UC-05.S1 | CT-05.1 | BR-06, BR-07, RNF-01 | uc-05-s1-detetar-alerta | Implemented |
 | UC-05 | UC-05.S2 | CT-05.2, CT-05.3, CT-05.4, CT-05.5 | BR-07, BR-08, RNF-06 | uc-05-s2-tratar-alertas | Implemented |
 | UC-06 | UC-06.S1 | CT-06.1, CT-06.2 | BR-04, BR-05, BR-06 | uc-06-s1-parametros-alerta | Implemented |
+| UC-12 | UC-12.S1 | CT-12.1, CT-12.2 | BR-08, RNF-02, RNF-06 | uc-12-s1-historico-maquina | Implemented |
 
 ## 4.1 Regras do negócio
 
