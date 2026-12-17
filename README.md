@@ -1,6 +1,6 @@
 # Projeto de AS — God's Eye
 
-**Versão:** v0.2 (2.º incremento) · Última atualização: 15/12/2026
+**Versão:** v0.2.3 (2.º incremento e UC-12.S1) · Última atualização: 17/12/2026
 
 ## Elementos do grupo
 
@@ -31,7 +31,7 @@ Projeto desenvolvido no âmbito da unidade curricular de Análise de Sistemas (A
 | `docs/cr/` | Pedidos de alteração (CR-01) |
 | `docs/qa/` | Relatórios do Lighthouse da v0.2 |
 | `openspec/` | Configuração, specs consolidadas (`specs/`) e changes arquivadas (`changes/archive/`) |
-| `assets/` | Entregáveis em PDF, diagramas, protótipos e apresentações |
+| `assets/` | Entregáveis em PDF de cada iteração, diagramas, protótipos e apresentações. Os PDF da SRS (E4b) e do Desenho (E5) são os entregues nas iterações 3 e 4; a versão atual destes documentos é a de `docs/srs/` e `docs/design/` |
 | `.github/workflows/` | Pipeline de integração contínua |
 
 ## Agente e ferramentas de IA
